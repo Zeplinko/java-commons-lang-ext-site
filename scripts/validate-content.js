@@ -11,6 +11,8 @@
  *     (YYYY-MM-DD), a javadocSha256 that isn't 64 lower-case hex characters,
  *     a duplicate version, or releases not newest first (by version and date)
  *   - team.json: an unknown role, or a malformed or duplicated GitHub handle
+ *   - samples/pom.xml: a commons-lang-ext.version other than the latest release,
+ *     so the samples always compile against what the site documents
  *
  * With --strict, placeholder text such as "[RELEASE HEADLINE]" anywhere in the
  * data, templates, component code or Markdown under src/ (specs excluded) is
@@ -31,6 +33,9 @@ const DATA_DIR = path.join(SRC_DIR, "assets/data");
 const PROJECT_JSON = path.join(DATA_DIR, "project.json");
 const RELEASES_JSON = path.join(DATA_DIR, "releases.json");
 const TEAM_JSON = path.join(DATA_DIR, "team.json");
+const SAMPLES_POM = path.join(ROOT, "samples/pom.xml");
+const SAMPLES_VERSION =
+  /<commons-lang-ext\.version>([^<]+)<\/commons-lang-ext\.version>/;
 
 const STATUSES = ["active", "incubating", "attic"];
 const ROLES = ["Maintainer", "Contributor"];
@@ -232,7 +237,26 @@ function validateReleases(errors) {
   if (releases.length === 0) {
     errors.push("releases.json: needs at least one release");
   }
-  return releases.length;
+  return releases;
+}
+
+// The samples compile against the release the site documents: the latest.
+function validateSamplesVersion(releases, errors) {
+  if (!fs.existsSync(SAMPLES_POM)) {
+    errors.push("samples/pom.xml: missing");
+    return;
+  }
+  const match = fs.readFileSync(SAMPLES_POM, "utf8").match(SAMPLES_VERSION);
+  if (!match) {
+    errors.push("samples/pom.xml: no <commons-lang-ext.version> property");
+    return;
+  }
+  const latest = releases[0]?.version;
+  if (latest && match[1] !== latest) {
+    errors.push(
+      `samples/pom.xml: commons-lang-ext.version is ${match[1]}, but the latest release in releases.json is ${latest}`,
+    );
+  }
 }
 
 function validateTeam(errors) {
@@ -293,7 +317,8 @@ function main() {
   const errors = [];
 
   validateProject(errors);
-  const releaseCount = validateReleases(errors);
+  const releases = validateReleases(errors);
+  validateSamplesVersion(releases, errors);
   const teamCount = validateTeam(errors);
   if (strict) findPlaceholders(errors);
 
@@ -304,7 +329,7 @@ function main() {
   }
 
   console.log(
-    `✓ content${strict ? " (strict)" : ""}: project, ${releaseCount} release(s), ${teamCount} team member(s)`,
+    `✓ content${strict ? " (strict)" : ""}: project, ${releases.length} release(s), ${teamCount} team member(s)`,
   );
 }
 

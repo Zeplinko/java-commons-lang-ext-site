@@ -15,8 +15,10 @@ The website of **Zeplinko Commons Lang Ext** (`org.zeplinko:commons-lang-ext`, s
 ## Commands
 
 - `npm start` — Dev server at localhost:4200
-- `npm run build` — Full build: registers git hooks, runs the prettier check, validates content, generates `routes.txt` and `src/sitemap.xml`, then `ng build`
-- `npm test` — Run tests headless (Karma + Jasmine, ChromeHeadless, no watch)
+- `npm run build` — Full build: registers git hooks, runs the prettier check, validates content, copies the Java samples in, generates `routes.txt` and `src/sitemap.xml`, then `ng build`
+- `npm test` — Run tests headless (Karma + Jasmine, ChromeHeadless, no watch); generates the samples first
+- `npm run test:scripts` — Run the `node:test` specs for `scripts/`
+- `cd samples && ./mvnw verify` — Compile and run the Java samples (needs a JDK 8)
 - `npm run test-browser` — Run tests in interactive Chrome
 - `npx ng test --include='**/not-found/*.spec.ts'` — Run a single component's tests
 - `npm run prettier` — Auto-format all files
@@ -92,7 +94,19 @@ Example: `feature: #14 | Initial project setup`
   - duplicate versions, or releases not newest first
   - bad team roles or handles
   - `--strict` also fails on placeholder text like `[RELEASE HEADLINE]` in `src/**/*.{json,html,md,ts}` (specs excluded). CI runs it only on PRs into `production`.
-- **Adding a release:** add it at the top of `releases.json`. The date and SHA-256 come from Central: the POM's `Last-Modified`, and `commons-lang-ext-<v>-javadoc.jar.sha256`.
+- **Java samples:** every Java example on the site is real code in `samples/`, a Java 8 Maven project (`samples/pom.xml`, Maven wrapper copied from the library repo).
+  - **Tests:** each example is a JUnit test that runs the code and asserts what the page says it does.
+  - **Compiler settings:** `-Xlint:deprecation,unchecked -Werror`, so a sample can't use a deprecated API.
+  - **The library version:** `samples/pom.xml`'s `commons-lang-ext.version` must equal the latest release in `releases.json`; `validate-content` checks it.
+  - **CI:** the `samples` job runs `./mvnw -B verify` on Corretto 8.
+  - **Running them locally:** `cd samples && JAVA_HOME=<a JDK 8> ./mvnw verify`.
+- **Sample regions:** the code between `// region <id>` and `// endregion` in a sample file is the sample `<id>`.
+  - Ids are lower-case words joined by `-` or `/`, such as `home/try`.
+  - An id used twice in one file (a method, then a call to it) is joined into one sample with a blank line between the parts.
+  - `scripts/build-samples.js` (run by `build.sh` and before `npm test`) extracts them, removes the shared indentation, highlights them with Prism at build time, and writes the git-ignored `src/app/generated/samples.ts`. Import `SAMPLES` from there; a `SampleId` type makes an unknown id a compile error.
+  - Keep stubs (fake loaders, clients, loggers) outside the regions, so the site shows only what a reader would write.
+- **Script tests:** the scripts in `scripts/` have their own `node:test` specs in `scripts/test/`, run with `npm run test:scripts` (also in CI).
+- **Adding a release:** add it at the top of `releases.json`, and set the same version in `samples/pom.xml`. The date and SHA-256 come from Central: the POM's `Last-Modified`, and `commons-lang-ext-<v>-javadoc.jar.sha256`.
 - **HTTP transfer cache** (auto-enabled via `provideClientHydration()`) embeds the SSG-time fetch responses into pre-rendered HTML, so client hydration needs no second fetch.
 - **`src/.well-known/security.txt`** (RFC 9116) is copied to `/.well-known/`. It points to the Zeplinko security policy. Its `Expires` must stay less than a year ahead: renew it before 2027-11-30, together with zeplinko-site's.
 - **Response headers:** `src/_headers` (copied into the build output) sets Cloudflare Pages headers.

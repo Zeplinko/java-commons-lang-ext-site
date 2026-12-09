@@ -11,8 +11,11 @@
     "validate-content": "node scripts/validate-content.js",
     "build-routes": "node scripts/build-routes.js",
     "build-sitemap": "node scripts/build-sitemap.js",
+    "build-samples": "node scripts/build-samples.js",
+    "pretest": "node scripts/build-samples.js",
     "test": "ng test --browsers ChromeHeadless --watch=false",
     "test-browser": "ng test",
+    "test:scripts": "node --test \"scripts/test/*.test.js\"",
     "serve:ssr:java-commons-lang-ext-site": "node dist/java-commons-lang-ext-site/server/server.mjs"
   },
   "private": true,
@@ -52,6 +55,7 @@
     "karma-jasmine-html-reporter": "2.3.0",
     "postcss": "8.5.29",
     "prettier": "3.9.9",
+    "prismjs": "1.30.0",
     "tailwindcss": "3.4.19",
     "typescript": "6.0.3"
   }

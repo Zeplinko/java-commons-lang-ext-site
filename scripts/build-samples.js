@@ -1,0 +1,196 @@
+#!/usr/bin/env node
+/**
+ * Copies the Java samples into the site.
+ *
+ * Every example on the site is real code in samples/, a Java 8 Maven project
+ * that compiles against the released library and runs each example as a test
+ * (CI job "samples"). The lines between
+ *
+ *     // region <id>
+ *     ...
+ *     // endregion
+ *
+ * become the sample <id>. A region used twice in one project (e.g. a method,
+ * then a call to it from another method) is joined into one sample, with a
+ * blank line between the parts. Nested region markers are left out of the
+ * outer region's code.
+ *
+ * Output:
+ *   src/app/generated/samples.ts   -- git-ignored, imported by the app
+ *     SAMPLES[id] = { code, html }: the plain code (for Copy) and the same
+ *     code highlighted by Prism at build time, so the browser ships no
+ *     highlighter.
+ *
+ * Run automatically by `npm run build` (see build.sh) and before `npm test`.
+ * Run on demand with `npm run build-samples`.
+ */
+
+const fs = require("node:fs");
+const path = require("node:path");
+const Prism = require("prismjs");
+require("prismjs/components/prism-java");
+
+const ROOT = path.resolve(__dirname, "..");
+const SAMPLES_DIR = path.join(ROOT, "samples/src/test/java");
+const OUT_FILE = path.join(ROOT, "src/app/generated/samples.ts");
+
+const REGION = /^\s*\/\/\s*region\s+(\S+)\s*$/;
+const END_REGION = /^\s*\/\/\s*endregion\b/;
+const SAMPLE_ID = /^[a-z0-9]+(?:[-/][a-z0-9]+)*$/;
+
+/** Removes the indentation every non-blank line shares. */
+function dedent(lines) {
+  const indents = lines
+    .filter((l) => l.trim() !== "")
+    .map((l) => l.match(/^ */)[0].length);
+  const cut = indents.length ? Math.min(...indents) : 0;
+  return lines.map((l) => l.slice(cut).replace(/\s+$/, ""));
+}
+
+/**
+ * Extracts the regions of one source file.
+ * Returns [{ id, code, line }] in file order, or throws on bad markers.
+ */
+function extractRegions(source, fileLabel) {
+  const lines = source.split(/\r?\n/);
+  const open = []; // stack of { id, line, body: [] }
+  const regions = [];
+
+  lines.forEach((line, i) => {
+    const start = line.match(REGION);
+    if (start) {
+      const id = start[1];
+      if (!SAMPLE_ID.test(id)) {
+        throw new Error(
+          `${fileLabel}:${i + 1}: region id "${id}" must be lower-case words joined by - or /`,
+        );
+      }
+      open.push({ id, line: i + 1, body: [] });
+      return;
+    }
+    if (END_REGION.test(line)) {
+      const region = open.pop();
+      if (!region) {
+        throw new Error(`${fileLabel}:${i + 1}: endregion without a region`);
+      }
+      regions.push({
+        id: region.id,
+        line: region.line,
+        code: dedent(trimBlankEdges(region.body)).join("\n"),
+      });
+      return;
+    }
+    for (const region of open) region.body.push(line);
+  });
+
+  if (open.length > 0) {
+    const region = open[open.length - 1];
+    throw new Error(
+      `${fileLabel}:${region.line}: region "${region.id}" has no endregion`,
+    );
+  }
+  return regions.sort((a, b) => a.line - b.line);
+}
+
+function trimBlankEdges(lines) {
+  let start = 0;
+  let end = lines.length;
+  while (start < end && lines[start].trim() === "") start++;
+  while (end > start && lines[end - 1].trim() === "") end--;
+  return lines.slice(start, end);
+}
+
+/** Joins the parts of each id, in file order, and checks no id spans files. */
+function collectSamples(files) {
+  const samples = new Map(); // id -> { file, parts: [] }
+  for (const { label, source } of files) {
+    for (const region of extractRegions(source, label)) {
+      const existing = samples.get(region.id);
+      if (existing && existing.file !== label) {
+        throw new Error(
+          `${label}:${region.line}: region "${region.id}" is also defined in ${existing.file}`,
+        );
+      }
+      if (region.code === "") {
+        throw new Error(
+          `${label}:${region.line}: region "${region.id}" is empty`,
+        );
+      }
+      const entry = existing ?? { file: label, parts: [] };
+      entry.parts.push(region.code);
+      samples.set(region.id, entry);
+    }
+  }
+  return new Map(
+    [...samples.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([id, { parts }]) => [id, parts.join("\n\n")]),
+  );
+}
+
+function highlight(code) {
+  return Prism.highlight(code, Prism.languages.java, "java");
+}
+
+function listJavaFiles(dir) {
+  if (!fs.existsSync(dir)) return [];
+  return fs
+    .readdirSync(dir, { withFileTypes: true })
+    .flatMap((entry) => {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) return listJavaFiles(full);
+      return entry.name.endsWith(".java") ? [full] : [];
+    })
+    .sort();
+}
+
+function render(samples) {
+  const ids = [...samples.keys()];
+  const entries = ids
+    .map((id) => {
+      const code = samples.get(id);
+      return `  ${JSON.stringify(id)}: {\n    code: ${JSON.stringify(code)},\n    html: ${JSON.stringify(highlight(code))},\n  },`;
+    })
+    .join("\n");
+  return [
+    "// Generated by scripts/build-samples.js from samples/. Do not edit.",
+    "",
+    "export interface Sample {",
+    "  /** The plain code, as copied. */",
+    "  code: string;",
+    "  /** The same code with Prism token spans, highlighted at build time. */",
+    "  html: string;",
+    "}",
+    "",
+    `export type SampleId = ${ids.map((id) => JSON.stringify(id)).join(" | ") || "never"};`,
+    "",
+    "export const SAMPLES: Record<SampleId, Sample> = {",
+    entries,
+    "};",
+    "",
+  ].join("\n");
+}
+
+function main() {
+  const files = listJavaFiles(SAMPLES_DIR).map((file) => ({
+    label: path.relative(ROOT, file),
+    source: fs.readFileSync(file, "utf8"),
+  }));
+  const samples = collectSamples(files);
+  fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });
+  fs.writeFileSync(OUT_FILE, render(samples), "utf8");
+  console.log(
+    `✓ src/app/generated/samples.ts: ${samples.size} sample(s) from ${files.length} file(s)`,
+  );
+}
+
+module.exports = { extractRegions, collectSamples, dedent, highlight };
+
+if (require.main === module) {
+  try {
+    main();
+  } catch (err) {
+    console.error(`✘ ${err.message}`);
+    process.exit(1);
+  }
+}

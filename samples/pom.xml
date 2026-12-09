@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>org.zeplinko.site</groupId>
+    <artifactId>commons-lang-ext-samples</artifactId>
+    <version>0.0.0</version>
+    <name>Commons Lang Ext site samples</name>
+    <description>
+        Every Java example on commons-lang-ext.zeplinko.org, compiled and run as a test against the
+        released library. scripts/build-samples.js copies the code between "// region" markers into
+        the site.
+    </description>
+
+    <properties>
+        <!-- Must equal the latest release in src/assets/data/releases.json; validate-content checks it. -->
+        <commons-lang-ext.version>1.3.2</commons-lang-ext.version>
+        <junit.version>5.10.2</junit.version>
+        <maven.compiler.source>8</maven.compiler.source>
+        <maven.compiler.target>8</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.zeplinko</groupId>
+            <artifactId>commons-lang-ext</artifactId>
+            <version>${commons-lang-ext.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+                <configuration>
+                    <!-- Samples must not teach deprecated or unchecked code. -->
+                    <compilerArgs>
+                        <arg>-Xlint:deprecation,unchecked</arg>
+                        <arg>-Werror</arg>
+                    </compilerArgs>
+                </configuration>
+            </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.2.5</version>
+            </plugin>
+        </plugins>
+    </build>
+</project>

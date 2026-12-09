@@ -30,8 +30,31 @@ jobs:
         if: github.base_ref == 'production'
         run: npm run validate-content -- --strict
 
+      - name: Script Tests
+        run: npm run test:scripts
+
       - name: Run Test
         run: npm run test
 
       - name: App Build
         run: npm run build
+
+  # Every Java example on the site is a test in samples/. Compile and run them
+  # on Java 8, the library's baseline, against the released artifact.
+  samples:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: "corretto"
+          java-version: "8"
+          cache: "maven"
+          cache-dependency-path: "samples/pom.xml"
+
+      - name: Compile and run the samples
+        working-directory: samples
+        run: ./mvnw -B verify
