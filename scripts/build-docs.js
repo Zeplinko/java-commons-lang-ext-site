@@ -320,8 +320,18 @@ function apiTable(spec, api, where) {
       );
     }
   }
+  // Each scrollable table is a region; name it after its methods so the
+  // labels on a page stay unique.
+  const names = [
+    ...new Set(
+      spec
+        .trim()
+        .split(/\s+/)
+        .map((t) => t.split("#")[1].replace(/\(.*$/, "")),
+    ),
+  ];
   return (
-    '<div class="z-table-wrap" tabindex="0" role="region" aria-label="Methods"><table class="api-table">' +
+    `<div class="z-table-wrap" tabindex="0" role="region" aria-label="Methods: ${escapeHtml(names.join(", "))}"><table class="api-table">` +
     '<thead><tr><th scope="col">Method</th><th scope="col">What it does</th></tr></thead>' +
     `<tbody>${rows.join("")}</tbody></table></div>`
   );
@@ -389,7 +399,8 @@ function makeMarked(state) {
               `<tr>${row.map((c) => `<td>${this.parser.parseInline(c.tokens)}</td>`).join("")}</tr>`,
           )
           .join("");
-        return `<div class="z-table-wrap" tabindex="0" role="region" aria-label="Table"><table><thead><tr>${header}</tr></thead><tbody>${body}</tbody></table></div>\n`;
+        state.tables += 1;
+        return `<div class="z-table-wrap" tabindex="0" role="region" aria-label="Table ${state.tables}"><table><thead><tr>${header}</tr></thead><tbody>${body}</tbody></table></div>\n`;
       },
       link(token) {
         const text = this.parser.parseInline(token.tokens);
@@ -430,7 +441,7 @@ const BLOCK_DIRECTIVE =
  * code, html } | { type: 'install-card' }.
  */
 function renderGuide(body, { file, api, samples, vars }) {
-  const state = { file, ids: new Set(), headings: [] };
+  const state = { file, ids: new Set(), headings: [], tables: 0 };
   const marked = makeMarked(state);
   let text = body.replace(
     /\{\{(version|groupId|artifactId)\}\}/g,
