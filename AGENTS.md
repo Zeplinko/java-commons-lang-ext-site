@@ -207,7 +207,9 @@ Example: `feature: #14 | Initial project setup`
   - The CSP keeps `'unsafe-inline'` for scripts, because Angular's `security.autoCsp` can't be combined with SSR/prerendering.
   - Anything that loads from another origin (analytics, fonts, embeds) needs a CSP change first.
   - The local Express server doesn't apply `_headers`.
-- **Brand files:** `favicon.ico`, `favicon.svg` and `apple-touch-icon.png` are the Zeplinko placeholder mark, copied from zeplinko-site.
+- **Brand files:** `npm run build-brand` (`scripts/build-brand.js`) makes them from `src/assets/brand/logo.svg`, the Zeplinko mark: `favicon.svg`, `apple-touch-icon.png`, `src/favicon.ico` and the OG card `src/assets/og-image.png`.
+  - The card's name, tagline and coordinates come from `project.json` and `HOME_TAGLINE` in `seo.service.ts`. Run the script again after changing any of them, or the mark.
+  - It needs Chrome (`CHROME_BIN`, or the default macOS path) and macOS's `sips`. It is not part of `npm run build`; the outputs are committed.
 
 ## SEO
 
@@ -216,4 +218,4 @@ Example: `feature: #14 | Initial project setup`
 - **Dynamic routes** set their metadata in their own component on `ngOnInit` using `SeoService.setMeta(...)`.
 - **Canonical URLs** always end in a slash, matching Cloudflare Pages' trailing-slash redirect and the sitemap. The origin is `https://commons-lang-ext.zeplinko.org`.
 - **JSON-LD structured data:** a single `<script id="json-ld" type="application/ld+json">` element in `src/index.html` is populated via `SeoService.setStructuredData(...)`. Routes other than `/` clear it.
-- **Default OG image:** `/assets/og-image.png` (1200×630 PNG), wired into `index.html` and the SeoService default. It is added with the brand files before launch.
+- **Default OG image:** `/assets/og-image.png` (1200×630 PNG, made by `build-brand.js`), wired into `index.html` (with its size and alt text) and the SeoService default.
