@@ -18,6 +18,12 @@ validate_content() {
   node scripts/validate-content.js
 }
 
+# Function to copy the compiled Java samples into the app
+build_samples() {
+  echo "** Building samples..."
+  node scripts/build-samples.js
+}
+
 # Function to generate routes.txt from base routes + content
 build_routes() {
   echo "** Building routes.txt..."
@@ -41,6 +47,7 @@ main() {
   if register_git_hooks && \
      check_code_format && \
      validate_content && \
+     build_samples && \
      build_routes && \
      build_sitemap && \
      build_project; then
