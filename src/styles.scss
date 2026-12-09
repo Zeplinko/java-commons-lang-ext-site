@@ -28,7 +28,12 @@ $site-theme: mat.define-theme(
 :root {
   @include mat.core-theme($site-theme);
   @include mat.icon-theme($site-theme);
-  --color-primary: 31 75 143;
+  // The project accent (Commons Lang Ext violet). Tailwind reads these as
+  // accent, accent-dark and accent-soft.
+  --color-accent: 91 62 158;
+  --color-accent-dark: 69 46 122;
+  --color-accent-soft: 238 233 247;
+  --color-primary: var(--color-accent);
 }
 
 // Self-hosted fonts (SIL OFL 1.1, licenses in src/assets/fonts). Latin subset,
@@ -86,15 +91,15 @@ $site-theme: mat.define-theme(
   }
 
   a {
-    @apply text-cobalt no-underline;
+    @apply text-accent no-underline;
   }
 
   a:hover {
-    @apply text-cobalt-dark underline;
+    @apply text-accent-dark underline;
   }
 
   :focus-visible {
-    @apply outline outline-2 outline-offset-2 outline-cobalt;
+    @apply outline outline-2 outline-offset-2 outline-accent;
   }
 
   h1,
@@ -122,7 +127,7 @@ $site-theme: mat.define-theme(
   }
 
   .z-eyebrow {
-    @apply m-0 text-[13px] font-semibold uppercase tracking-[0.12em] text-cobalt;
+    @apply m-0 text-[13px] font-semibold uppercase tracking-[0.12em] text-accent;
   }
 
   // Page H1
@@ -149,11 +154,11 @@ $site-theme: mat.define-theme(
   }
 
   .z-btn-primary {
-    @apply inline-flex min-h-[48px] items-center justify-center rounded-md bg-cobalt px-6 text-base font-semibold text-white no-underline;
+    @apply inline-flex min-h-[48px] items-center justify-center rounded-md bg-accent px-6 text-base font-semibold text-white no-underline;
   }
 
   .z-btn-primary:hover {
-    @apply bg-cobalt-dark text-white no-underline;
+    @apply bg-accent-dark text-white no-underline;
   }
 
   .z-btn-outline {
@@ -164,8 +169,91 @@ $site-theme: mat.define-theme(
     @apply border-ink text-ink no-underline;
   }
 
-  // "All projects →" style link; the arrow is part of the text
+  // "API reference →" style link; the arrow is part of the text
   .z-link-arrow {
     @apply font-semibold;
+  }
+
+  // Neutral fact chips: "Java 8+", "Apache-2.0", "v1.3.2"
+  .z-chip {
+    @apply inline-block whitespace-nowrap rounded-full bg-chip px-[9px] py-[3px] text-xs font-semibold leading-[1.4] text-ink-2 sm:px-2.5 sm:py-1 sm:text-[13px];
+  }
+
+  // API badges next to a type or member name
+  .z-badge {
+    @apply inline-block whitespace-nowrap rounded-full px-[7px] py-px align-middle font-sans text-[11px] font-semibold leading-[1.5];
+  }
+
+  .z-badge-preview {
+    @apply bg-accent-soft text-accent-dark;
+  }
+
+  .z-badge-since {
+    @apply bg-chip text-ink-2;
+  }
+
+  .z-badge-deprecated {
+    @apply bg-callout-warn-bg text-callout-warn-fg;
+  }
+
+  // Callouts in guides and API pages
+  .z-callout-note {
+    @apply flex gap-3 rounded-lg border border-solid border-rule bg-paper px-[18px] py-4 text-[15px] text-ink-2;
+  }
+
+  .z-callout-warning {
+    @apply flex gap-3 rounded-lg bg-callout-warn-bg px-[18px] py-4 text-[15px] text-callout-warn-fg;
+  }
+
+  // Code blocks. The token colours style the spans Prism adds at build time
+  // (scripts/build-samples.js), so no highlighter runs in the browser.
+  .z-code {
+    @apply m-0 overflow-x-auto whitespace-pre font-mono text-[12.5px] leading-[1.7] sm:text-sm sm:leading-[1.75];
+    tab-size: 4;
+  }
+
+  .z-code-dark {
+    @apply bg-code-bg text-code-text;
+
+    .token.comment {
+      color: #8b95a5;
+    }
+    .token.keyword,
+    .token.boolean,
+    .token.number,
+    .token.annotation {
+      color: #8db7ff;
+    }
+    .token.class-name,
+    .token.namespace {
+      color: #f2c97d;
+    }
+    .token.string,
+    .token.char {
+      color: #a6dba0;
+    }
+  }
+
+  .z-code-light {
+    @apply bg-white text-ink;
+
+    .token.comment {
+      color: #586170;
+    }
+    .token.keyword,
+    .token.boolean,
+    .token.number,
+    .token.annotation,
+    .token.tag {
+      color: #2f55a4;
+    }
+    .token.class-name,
+    .token.namespace {
+      color: #8a4b08;
+    }
+    .token.string,
+    .token.char {
+      color: #2d6a2a;
+    }
   }
 }

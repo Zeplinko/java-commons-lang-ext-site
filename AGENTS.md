@@ -42,13 +42,37 @@ Both outputs are gitignored. The build log says `Prerendered N static routes`. *
 **Styling:** Global styles in `src/styles.scss` combine Angular Material theming with Tailwind CSS. Components use Tailwind utility classes.
 
 - **Tokens** live in `tailwind.config.js`:
-  - colours `ink`, `paper`, `rule`, `cobalt`, `status-*` and `night`
+  - the Zeplinko colours `ink`, `paper`, `rule`, `cobalt`, `status-*` and `night`
+  - **the project accent** `accent`, `accent-dark` and `accent-soft`. These are CSS variables (`--color-accent*` in `:root` in `styles.scss`), so another project site changes three values. Links, focus rings, the primary button and the eyebrow use the accent, not cobalt.
+  - `chip`, `code-*` (the dark code panel and its tabs) and `callout-*`
   - fonts `serif` (Newsreader), `sans` (Inter) and `mono` (JetBrains Mono)
-  - `max-w-site` (1200px)
-  - The `primary` colour is the CSS variable `--color-primary`.
+  - `max-w-site` (1200px, Home) and `max-w-docs` (1280px, docs and API pages)
 - **Fonts are self-hosted** in `src/assets/fonts`: Latin subset, variable weight, SIL OFL 1.1 with their license files. Inter and Newsreader are preloaded in `index.html`. Never add a third-party font or icon link.
-- **Shared classes** live in `@layer components` in `styles.scss`: `.z-container`, `.z-eyebrow`, `.z-display` (page H1), `.z-section-title` (H2), `.z-card-title`, `.z-item-title` (H3), `.z-lead`, `.z-btn-primary`, `.z-btn-outline` and `.z-link-arrow`. Use them instead of repeating type styles, so component styles stay under the 2 kB budget.
+- **Shared classes** live in `@layer components` in `styles.scss`. Use them instead of repeating styles, so component styles stay under the 2 kB budget:
+  - **Type:** `.z-container`, `.z-eyebrow`, `.z-display` (page H1), `.z-section-title` (H2), `.z-card-title`, `.z-item-title` (H3), `.z-lead`
+  - **Buttons and links:** `.z-btn-primary`, `.z-btn-outline`, `.z-link-arrow`
+  - **Chips and badges:** `.z-chip`, and `.z-badge` with `-preview`, `-since` or `-deprecated`
+  - **Callouts:** `.z-callout-note` and `.z-callout-warning`
+  - **Code:** `.z-code` with `.z-code-dark` or `.z-code-light`. These colour Prism's token classes, which are added at build time.
 - **Icons** are SVG strings in `src/app/shared/icons.ts`, registered at start-up with `MatIconRegistry.addSvgIconLiteral` and used as `<mat-icon svgIcon="name" />`.
+
+**Site chrome,** in `AppComponent`, around every page:
+
+- **`ZeplinkoBarComponent`:** the dark "A Zeplinko project" strip linking to zeplinko.org. On phones it shows only "All projects".
+- **`ProjectHeaderComponent`:** the wordmark, then Docs, API reference, Releases (`/#releases`), Community (`/#community`) and Source.
+  - Below `md` it collapses into a menu button and a panel under the header.
+  - The panel closes on navigation and on Escape, which also returns focus to the button.
+- **`ProjectFooterComponent`:** whose project this is, and the four links every Zeplinko project site carries: License, Security, Code of Conduct, Privacy.
+- **Width:** routes with `data.layout: 'docs'` switch all three to the 1280px width.
+- **Zeplinko URLs:** they live in `src/app/shared/links.ts`.
+
+**Shared components** in `src/app/shared/components/`:
+
+- `StatusBadgeComponent` (`status` input) and `ApiBadgesComponent`. The badges come from `ApiBadges`, which is worked out from the Javadoc, never typed by hand.
+- **`TabsComponent`:** WAI-ARIA tabs with manual activation. The arrow keys, Home and End move focus; Enter, Space or a click selects. The panel is the projected content, and an element with the `tabs-actions` attribute sits at the end of the tab row.
+- **`CodeBlockComponent`:** shows build-time highlighted HTML through `[innerHTML]`. The sanitizer keeps Prism's spans and classes, so no bypass is needed.
+- **`CopyButtonComponent`:** uses the Clipboard API and announces "Copied" in a polite live region. If the clipboard refuses, it selects the code instead.
+- `ZeplinkoMarkComponent`: the Zeplinko mark.
 
 **Responsive design:** All pages must work on both desktop and mobile. Use Tailwind responsive breakpoints (`sm:`, `md:`, `lg:`, `xl:`), and never build desktop-only layouts.
 

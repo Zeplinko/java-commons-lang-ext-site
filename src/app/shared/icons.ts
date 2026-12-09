@@ -14,6 +14,10 @@ export const ICONS: Record<string, string> = {
   search: `<svg ${STROKE}><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>`,
   check: `<svg ${STROKE}><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,
   code: `<svg ${STROKE}><path d="M16 18l6-6-6-6"/><path d="M8 6l-6 6 6 6"/></svg>`,
+  copy: `<svg ${STROKE}><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>`,
+  info: `<svg ${STROKE}><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>`,
+  warning: `<svg ${STROKE}><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17h.01"/></svg>`,
+  external: `<svg ${STROKE}><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>`,
 };
 
 export function registerIcons(
