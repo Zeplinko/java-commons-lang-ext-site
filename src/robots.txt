@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://commons-lang-ext.zeplinko.org/sitemap.xml
