@@ -13,6 +13,7 @@ import { CopyButtonComponent } from '../copy-button/copy-button.component';
   template: `<div class="relative">
     <pre
       #pre
+      tabindex="0"
       class="z-code"
       [class.z-code-dark]="variant === 'dark'"
       [class.z-code-light]="variant === 'light'"

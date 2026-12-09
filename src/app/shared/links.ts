@@ -8,3 +8,8 @@ export const ZEPLINKO_PRIVACY_URL = 'https://zeplinko.org/privacy/';
 export const ZEPLINKO_GOVERNANCE_URL = 'https://zeplinko.org/foundation/';
 export const ZEPLINKO_LIFECYCLE_URL =
   'https://zeplinko.org/foundation/#lifecycle';
+
+// The org-wide contributing guide, as zeplinko-site links it. It lives in the
+// Zeplinko/.github repository, which still has to be created.
+export const CONTRIBUTING_URL =
+  'https://github.com/Zeplinko/.github/blob/main/CONTRIBUTING.md';

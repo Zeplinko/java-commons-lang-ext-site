@@ -1,0 +1,39 @@
+// Section headings: 42px (Releases, Facts and Team use the 36px size).
+.home-h2 {
+  @apply m-0 font-serif text-[28px] font-medium leading-[1.15] text-ink sm:text-[42px] sm:leading-[1.1];
+}
+
+.home-h3 {
+  @apply m-0 font-serif text-[28px] font-medium leading-[1.15] text-ink sm:text-[36px];
+}
+
+.figure-label {
+  @apply text-[13px] font-semibold uppercase tracking-[0.08em];
+}
+
+.fact-term,
+.fact-value {
+  @apply m-0 border-0 border-b border-solid border-rule py-3.5;
+}
+
+.fact-term {
+  @apply text-ink-muted;
+}
+
+// "Get help, get involved": rows on desktop, cards on phones
+.help-row {
+  @apply flex min-h-14 items-center justify-between gap-4 rounded-lg border border-solid border-rule bg-white px-4 text-ink no-underline;
+
+  &:hover {
+    @apply text-ink no-underline;
+  }
+
+  @screen sm {
+    @apply min-h-0 rounded-none border-0 border-b bg-transparent px-0 py-4;
+  }
+}
+
+// Leave room above #releases and #community when the router scrolls there.
+.anchor-target {
+  scroll-margin-top: 24px;
+}

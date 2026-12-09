@@ -32,3 +32,28 @@ export function installSnippet(
       return ['dependencies {', `    implementation '${gav}'`, '}'].join('\n');
   }
 }
+
+const escapeHtml = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/**
+ * The same dependency declaration as installSnippet, with the token spans the
+ * light code theme colours (tag names as keywords, Gradle strings as strings).
+ */
+export function installSnippetHtml(
+  tool: BuildTool,
+  coords: MavenCoordinates,
+  version: string,
+): string {
+  const code = escapeHtml(installSnippet(tool, coords, version));
+  if (tool === 'maven') {
+    return code.replace(
+      /&lt;(\/?)([a-zA-Z]+)&gt;/g,
+      '&lt;$1<span class="token keyword">$2</span>&gt;',
+    );
+  }
+  return code.replace(
+    /("[^"]*"|'[^']*')/g,
+    '<span class="token string">$1</span>',
+  );
+}

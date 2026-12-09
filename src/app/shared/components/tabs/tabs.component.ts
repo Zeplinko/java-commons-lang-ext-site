@@ -12,6 +12,8 @@ import {
 export interface Tab {
   id: string;
   label: string;
+  /** A shorter label for phones, e.g. "Gradle KTS" for "Gradle (Kotlin)". */
+  shortLabel?: string;
 }
 
 let nextId = 0;
@@ -38,6 +40,8 @@ export class TabsComponent {
   @Input({ required: true }) selected = '';
   @Input({ required: true }) label = '';
   @Input() variant: 'light' | 'dark' = 'light';
+  /** Extra classes for the tab row, e.g. its background and border. */
+  @Input() rowClass = '';
   @Output() selectedChange = new EventEmitter<string>();
 
   readonly baseId = `tabs-${nextId++}`;

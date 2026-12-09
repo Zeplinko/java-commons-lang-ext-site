@@ -8,7 +8,7 @@
   }
 
   @screen md {
-    @apply static flex h-auto flex-row items-center gap-[26px] overflow-visible border-0 bg-transparent p-0 text-[15px] font-medium;
+    @apply static flex h-auto flex-row items-center gap-5 overflow-visible whitespace-nowrap border-0 bg-transparent p-0 text-[15px] font-medium lg:gap-[26px];
   }
 }
 
