@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 /**
  * Generates src/sitemap.xml from sitemap.base.xml (static URLs, hand-maintained)
- * plus a <url> entry for each content page * here later).
+ * plus a <url> entry for each generated page: the latest release's API reference
+ * pages (scripts/lib/api-pages.js). Older releases' pages are noindex, so they
+ * stay out.
  *
  * Output:
  *   src/sitemap.xml   -- bundled into the build via angular.json assets
@@ -12,16 +14,27 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
+const { apiPages } = require("./lib/api-pages.js");
 
 const ROOT = path.resolve(__dirname, "..");
 const BASE_FILE = path.join(ROOT, "sitemap.base.xml");
 const OUT_FILE = path.join(ROOT, "src/sitemap.xml");
 const SITE_ORIGIN = "https://commons-lang-ext.zeplinko.org";
 
-// Content pages to add to the sitemap, as { path, lastmod, priority } with
-// path like "/docs/try". Empty until the API and guide pipelines exist.
+// Content pages to add to the sitemap, as { path, lastmod, priority }. The
+// latest release's API pages are listed; older releases' pages are noindex.
 function readContentEntries() {
-  return [];
+  const releases = JSON.parse(
+    fs.readFileSync(path.join(ROOT, "src/assets/data/releases.json"), "utf8"),
+  );
+  const lastmod = `${releases[0].date}T00:00:00+00:00`;
+  return apiPages()
+    .filter((p) => p.latest)
+    .map((p) => ({
+      path: p.path,
+      lastmod,
+      priority: p.path === "/api" ? "0.80" : "0.60",
+    }));
 }
 
 function urlBlock(entry) {

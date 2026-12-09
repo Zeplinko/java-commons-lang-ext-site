@@ -5,13 +5,17 @@ import {
   HOME_RELEASES,
   HomeComponent,
   initials,
+  previewTypes,
   softwareJsonLd,
 } from './home.component';
 import { DataService } from '../shared/services/data.service';
 import { SeoService } from '../shared/services/seo.service';
+import { ApiService } from '../shared/services/api.service';
 import {
   PROJECT_FIXTURE,
+  API_INDEX,
   RELEASE_FIXTURES,
+  STUB_API_SERVICE,
   STUB_DATA_SERVICE,
   TEAM_FIXTURES,
 } from '../data/test-fixtures';
@@ -33,6 +37,7 @@ describe('HomeComponent', () => {
           useValue: { ...STUB_DATA_SERVICE, releases$: of(releases) },
         },
         { provide: SeoService, useValue: seo },
+        { provide: ApiService, useValue: STUB_API_SERVICE },
       ],
     });
     const fixture = TestBed.createComponent(HomeComponent);
@@ -139,6 +144,10 @@ describe('HomeComponent', () => {
 });
 
 describe('home helpers', () => {
+  it('takes the Preview badges from the API data', () => {
+    expect([...previewTypes(API_INDEX)]).toEqual(['core/Crate']);
+  });
+
   it('makes initials from a name or a handle', () => {
     expect(initials(TEAM_FIXTURES[0])).toBe('MO');
     expect(initials({ github: 'a-anand-91119', role: 'Contributor' })).toBe(

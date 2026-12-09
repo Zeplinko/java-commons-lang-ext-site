@@ -43,6 +43,12 @@ export class AppComponent implements OnInit {
 
     const data = route.snapshot.data;
     this.wide.set(data['layout'] === 'docs');
+
+    // Only the home route carries structured data
+    if (route.snapshot.routeConfig?.path !== '') {
+      this.seo.setStructuredData(null);
+    }
+
     if (!data['title']) {
       // Dynamic route: the component handles its own SEO
       return;
@@ -60,11 +66,5 @@ export class AppComponent implements OnInit {
       url,
       noindex: data['noindex'] === true,
     });
-
-    // Only the home route carries structured data
-    const path = route.snapshot.routeConfig?.path;
-    if (path !== '') {
-      this.seo.setStructuredData(null);
-    }
   }
 }

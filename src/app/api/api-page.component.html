@@ -1,0 +1,332 @@
+@let v = view();
+@if (v.state === "missing") {
+  <app-not-found />
+} @else if (v.state !== "loading") {
+  <app-docs-layout
+    navLabel="API reference"
+    [sections]="sections()"
+    [toc]="toc()"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <nav aria-label="Breadcrumb">
+        <ol
+          class="m-0 flex list-none flex-wrap gap-2 p-0 text-sm text-ink-muted"
+        >
+          <li>
+            @if (v.state === "index") {
+              <span aria-current="page" class="text-ink">API</span>
+            } @else {
+              <a [routerLink]="apiPath(v.version, v.versions.latest)">API</a>
+            }
+          </li>
+          @if (v.state === "package" || v.state === "type") {
+            <li aria-hidden="true">/</li>
+            <li>
+              @if (v.state === "package") {
+                <span aria-current="page" class="text-ink">{{
+                  v.pkg.name
+                }}</span>
+              } @else {
+                <a
+                  [routerLink]="
+                    apiPath(v.version, v.versions.latest, v.pkg.name)
+                  "
+                  >{{ v.pkg.name }}</a
+                >
+              }
+            </li>
+          }
+          @if (v.state === "type") {
+            <li aria-hidden="true">/</li>
+            <li aria-current="page" class="text-ink">{{ v.type.name }}</li>
+          }
+        </ol>
+      </nav>
+      <label class="flex items-center gap-2 text-sm text-ink-muted">
+        Version
+        <select
+          class="h-9 rounded-md border border-solid border-rule-strong bg-white px-2 font-sans text-sm text-ink"
+          (change)="switchVersion($any($event.target).value)"
+        >
+          @for (ver of v.versions.versions; track ver) {
+            <option [value]="ver" [selected]="ver === v.version">
+              {{ ver }}{{ ver === v.versions.latest ? " (latest)" : "" }}
+            </option>
+          }
+        </select>
+      </label>
+    </div>
+
+    @if (v.version !== v.versions.latest) {
+      <p class="z-callout-note mb-0 mt-5" role="note">
+        <span
+          >You're viewing {{ v.version }}.
+          <a [routerLink]="latestPath(v)"
+            >The latest is {{ v.versions.latest }} →</a
+          ></span
+        >
+      </p>
+    }
+
+    @if (v.state === "index") {
+      <h1 class="api-h1">API reference</h1>
+      <p class="api-lead">
+        Every package and type of Commons Lang Ext {{ v.version }}, from its
+        Javadoc.
+      </p>
+      @for (p of v.index.packages; track p.name) {
+        <section class="pt-8" [attr.aria-labelledby]="'pkg-' + p.name">
+          <h2 class="api-h2" [id]="'pkg-' + p.name">
+            <a [routerLink]="apiPath(v.version, v.versions.latest, p.name)"
+              ><code>{{ p.name }}</code></a
+            >
+          </h2>
+          <ul class="api-type-list">
+            @for (t of p.types; track t.name) {
+              <li>
+                <a
+                  class="api-type-name"
+                  [routerLink]="
+                    apiPath(v.version, v.versions.latest, p.name, t.name)
+                  "
+                  ><code>{{ t.fullName }}</code></a
+                >
+                <span class="text-sm text-ink-muted">{{
+                  kindLabels[t.kind]
+                }}</span>
+                <app-api-badges [badges]="t.badges" />
+                <span
+                  class="z-links api-type-sentence"
+                  appRouterLinks
+                  [innerHTML]="t.firstSentence | trustedHtml"
+                ></span>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    }
+
+    @if (v.state === "package") {
+      <h1 class="api-h1">
+        <code>{{ v.pkg.name }}</code>
+      </h1>
+      <p class="api-lead">
+        <code>{{ v.pkg.fullName }}</code>
+      </p>
+      <ul class="api-type-list mt-6">
+        @for (t of v.pkg.types; track t.name) {
+          <li>
+            <a
+              class="api-type-name"
+              [routerLink]="
+                apiPath(v.version, v.versions.latest, v.pkg.name, t.name)
+              "
+              ><code>{{ t.fullName }}</code></a
+            >
+            <span class="text-sm text-ink-muted">{{ kindLabels[t.kind] }}</span>
+            <app-api-badges [badges]="t.badges" />
+            <span
+              class="z-links api-type-sentence"
+              appRouterLinks
+              [innerHTML]="t.firstSentence | trustedHtml"
+            ></span>
+          </li>
+        }
+      </ul>
+    }
+
+    @if (v.state === "type") {
+      @let t = v.type;
+      <div class="flex flex-col gap-2 pt-6" id="overview">
+        <p class="api-eyebrow">{{ kindLabels[t.kind] }}</p>
+        <h1 class="api-h1 !mt-0">
+          {{ t.fullName }}
+          <app-api-badges [badges]="t.badges" />
+        </h1>
+        <code class="break-all text-sm text-ink-muted"
+          >{{ t.package }}.{{ t.name }}</code
+        >
+      </div>
+
+      <pre
+        class="z-links z-code z-code-light api-signature mt-6"
+        tabindex="0"
+        appRouterLinks
+        [innerHTML]="t.signatureHtml | trustedHtml"
+      ></pre>
+
+      @if (t.deprecatedHtml) {
+        <div class="z-links z-callout-warning mt-5" appRouterLinks>
+          <p class="m-0">
+            <strong>Deprecated.</strong>
+            <span [innerHTML]="t.deprecatedHtml | trustedHtml"></span>
+          </p>
+        </div>
+      }
+
+      <div
+        class="z-prose mt-6"
+        appRouterLinks
+        [innerHTML]="t.descriptionHtml | trustedHtml"
+      ></div>
+
+      @if (t.inheritance.length > 1 || (t.relations | keyvalue).length) {
+        <dl class="z-links api-tags mt-6" appRouterLinks>
+          @if (t.inheritance.length > 1) {
+            <dt>Inheritance</dt>
+            <dd class="flex flex-wrap items-center gap-x-2">
+              @for (step of t.inheritance; track $index; let last = $last) {
+                <code [innerHTML]="step | trustedHtml"></code>
+                @if (!last) {
+                  <span aria-hidden="true">→</span>
+                }
+              }
+            </dd>
+          }
+          @for (rel of t.relations | keyvalue; track rel.key) {
+            <dt>{{ rel.key }}</dt>
+            @for (value of rel.value; track $index) {
+              <dd [innerHTML]="value | trustedHtml"></dd>
+            }
+          }
+          @for (tag of t.tags | keyvalue; track tag.key) {
+            <dt>{{ tag.key }}</dt>
+            @for (value of tag.value; track $index) {
+              <dd [innerHTML]="value | trustedHtml"></dd>
+            }
+          }
+        </dl>
+      }
+
+      @for (s of t.sections; track s.id) {
+        <section class="pt-10" [id]="s.id">
+          <h2 class="api-h2">{{ sectionLabels[s.id] }}</h2>
+          <div
+            class="api-summary"
+            tabindex="0"
+            role="region"
+            [attr.aria-label]="sectionLabels[s.id]"
+          >
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Name</th>
+                  <th scope="col">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (m of s.members; track m.anchor) {
+                  <tr>
+                    <td>
+                      <a [routerLink]="[]" [fragment]="m.anchor"
+                        ><code>{{ m.name }}</code></a
+                      >
+                      <app-api-badges class="ml-1.5" [badges]="m.badges" />
+                    </td>
+                    <td
+                      class="z-links"
+                      appRouterLinks
+                      [innerHTML]="m.firstSentence | trustedHtml"
+                    ></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      }
+
+      @if (t.inherited.length) {
+        <section class="pt-10" id="inherited">
+          <h2 class="api-h2">Inherited</h2>
+          @for (group of t.inherited; track $index) {
+            <div
+              class="mt-4 rounded-lg border border-solid border-rule px-4 py-3 text-[15px] [overflow-wrap:anywhere]"
+            >
+              <p
+                class="z-links m-0 font-semibold"
+                appRouterLinks
+                [innerHTML]="group.fromHtml | trustedHtml"
+              ></p>
+              <p class="m-0 mt-1 flex flex-wrap gap-x-3 gap-y-1">
+                @for (m of group.members; track $index) {
+                  @if (m.href && m.href.startsWith("/")) {
+                    <a [href]="m.href" appRouterLinks
+                      ><code>{{ m.name }}</code></a
+                    >
+                  } @else if (m.href) {
+                    <a [href]="m.href"
+                      ><code>{{ m.name }}</code></a
+                    >
+                  } @else {
+                    <code>{{ m.name }}</code>
+                  }
+                }
+              </p>
+            </div>
+          }
+        </section>
+      }
+
+      @for (s of t.sections; track s.id) {
+        <h2 class="api-h2 pt-12">{{ sectionLabels[s.id] }}: details</h2>
+        @for (m of s.members; track m.anchor) {
+          <section class="api-member" [id]="m.anchor">
+            <h3 class="flex flex-wrap items-center gap-2">
+              <code>{{ m.name }}</code>
+              <app-api-badges [badges]="m.badges" />
+            </h3>
+            <pre
+              class="z-links z-code z-code-light api-signature"
+              tabindex="0"
+              appRouterLinks
+              [innerHTML]="m.signatureHtml | trustedHtml"
+            ></pre>
+            @if (m.deprecatedHtml) {
+              <div class="z-links z-callout-warning" appRouterLinks>
+                <p class="m-0">
+                  <strong>Deprecated.</strong>
+                  <span [innerHTML]="m.deprecatedHtml | trustedHtml"></span>
+                </p>
+              </div>
+            }
+            @if (m.copiedFromHtml) {
+              <p
+                class="z-links m-0 text-sm text-ink-muted"
+                appRouterLinks
+                [innerHTML]="m.copiedFromHtml | trustedHtml"
+              ></p>
+            }
+            @if (m.descriptionHtml) {
+              <div
+                class="z-prose"
+                appRouterLinks
+                [innerHTML]="m.descriptionHtml | trustedHtml"
+              ></div>
+            }
+            @if (hasTags(m.tags)) {
+              <dl class="z-links api-tags" appRouterLinks>
+                @for (tag of memberTags; track tag) {
+                  @if (m.tags[tag]) {
+                    <dt>{{ tag }}</dt>
+                    @for (value of m.tags[tag]; track $index) {
+                      <dd [innerHTML]="value | trustedHtml"></dd>
+                    }
+                  }
+                }
+              </dl>
+            }
+          </section>
+        }
+      }
+    }
+
+    <p
+      docs-aside
+      class="m-0 mt-4 border-0 border-t border-solid border-rule pt-3.5 text-sm text-ink-muted"
+    >
+      From the {{ v.version }} Javadoc jar
+    </p>
+  </app-docs-layout>
+}

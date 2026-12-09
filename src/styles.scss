@@ -257,3 +257,194 @@ $site-theme: mat.define-theme(
     }
   }
 }
+
+// Generated prose: Javadoc descriptions on the API pages and the guides.
+// Only markup the build kept reaches here (see scripts/build-api.js).
+.z-prose {
+  @apply text-base leading-[1.65] text-ink-2;
+
+  > :first-child {
+    @apply mt-0;
+  }
+
+  p,
+  ul,
+  ol,
+  table,
+  pre,
+  dl {
+    @apply mb-0 mt-4;
+  }
+
+  ul,
+  ol {
+    @apply pl-6;
+  }
+
+  li + li {
+    @apply mt-1;
+  }
+
+  a {
+    @apply underline decoration-accent/40 underline-offset-2;
+  }
+
+  code {
+    @apply text-[0.9em] text-ink;
+  }
+
+  pre {
+    @apply overflow-x-auto whitespace-pre rounded-lg border border-solid border-rule bg-paper px-4 py-3.5 text-[13.5px] leading-[1.7] text-ink;
+
+    code {
+      @apply text-[1em];
+    }
+  }
+
+  h2 {
+    @apply mb-0 mt-7 font-sans text-[19px] font-semibold text-ink;
+  }
+
+  h3,
+  h4,
+  h5 {
+    @apply mb-0 mt-6 font-sans text-[17px] font-semibold text-ink;
+  }
+
+  table {
+    @apply block w-full overflow-x-auto border-collapse text-[15px];
+  }
+
+  th,
+  td {
+    @apply border-0 border-t border-solid border-rule-light px-3 py-2 text-left align-top;
+  }
+
+  th {
+    @apply bg-paper font-semibold text-ink;
+  }
+
+  em {
+    @apply italic;
+  }
+}
+
+// API reference pages (src/app/api). Here rather than in the component, to
+// keep component styles under the 2 kB budget.
+.api-h1 {
+  @apply mb-0 mt-6 font-serif text-[36px] font-medium leading-[1.1] text-ink sm:text-[52px] sm:leading-[1.05];
+  overflow-wrap: anywhere;
+
+  app-api-badges {
+    @apply ml-2;
+  }
+}
+
+.api-h2 {
+  @apply m-0 font-serif text-[26px] font-medium leading-[1.2] text-ink sm:text-[32px];
+}
+
+.api-lead {
+  @apply mb-0 mt-3 text-[17px] leading-[1.6] text-ink-2 sm:text-[19px];
+}
+
+.api-eyebrow {
+  @apply m-0 text-[13px] font-semibold uppercase tracking-[0.1em] text-ink-muted;
+}
+
+.api-signature {
+  @apply whitespace-pre-wrap rounded-lg border border-solid border-rule px-4 py-3.5 sm:px-5;
+}
+
+.api-type-list {
+  @apply m-0 mt-3 flex list-none flex-col border-0 border-t border-solid border-rule p-0;
+
+  li {
+    @apply flex flex-wrap items-baseline gap-x-3 gap-y-1 border-0 border-b border-solid border-rule py-3;
+  }
+}
+
+.api-type-name code {
+  @apply text-[15px] font-medium;
+}
+
+.api-type-sentence {
+  @apply basis-full text-[15px] text-ink-2;
+}
+
+.api-summary {
+  @apply mt-4 overflow-x-auto rounded-lg border border-solid border-rule;
+
+  table {
+    @apply w-full min-w-[520px] border-collapse text-[15px];
+  }
+
+  th {
+    @apply bg-paper px-4 py-2.5 text-left text-[13px] font-semibold text-ink-2;
+  }
+
+  td {
+    @apply border-0 border-t border-solid border-rule-light px-4 py-3 align-top text-ink-2;
+  }
+
+  td:first-child {
+    @apply w-[38%] text-ink;
+  }
+}
+
+.api-tags {
+  @apply m-0 grid grid-cols-[minmax(0,140px)_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-[15px];
+
+  dt {
+    @apply col-start-1 text-ink-muted;
+  }
+
+  dd {
+    @apply col-start-2 m-0 text-ink-2;
+  }
+}
+
+.api-member {
+  @apply flex flex-col gap-3 border-0 border-t border-solid border-rule pb-2 pt-6;
+
+  &:first-of-type {
+    @apply mt-4;
+  }
+
+  h3 {
+    @apply m-0 text-[19px] font-semibold;
+  }
+}
+
+// Links inside generated text (signatures, tags, inherited lists) are
+// underlined, so they never rely on colour alone.
+.z-links a {
+  @apply underline decoration-accent/40 underline-offset-2;
+}
+
+// Code inside the API headings scales with the heading.
+.api-h1 code,
+.api-h2 code {
+  @apply text-[0.85em];
+}
+
+// Leave room above a member or section the browser scrolls to from a #hash.
+.api-member,
+section[id] {
+  scroll-margin-top: 24px;
+}
+
+// Fully qualified names have no natural break points; let them wrap on
+// phones rather than widen the page.
+.api-tags,
+.api-type-list,
+.z-prose code {
+  overflow-wrap: anywhere;
+}
+
+// Callout text can hold long qualified names (deprecation notes).
+.z-callout-note > *,
+.z-callout-warning > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

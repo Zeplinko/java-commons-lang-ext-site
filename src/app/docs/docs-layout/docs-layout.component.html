@@ -1,0 +1,50 @@
+<div
+  class="mx-auto flex w-full max-w-docs flex-1 items-start gap-12 px-5 sm:px-8"
+>
+  <nav
+    class="sidebar hidden w-[240px] shrink-0 py-9 lg:block"
+    [attr.aria-label]="navLabel"
+  >
+    <app-docs-sidebar [sections]="sections" />
+  </nav>
+
+  <div class="min-w-0 flex-1 pb-20 pt-6 sm:pt-9">
+    <div class="max-w-[760px]">
+      <details
+        #contents
+        class="disclosure lg:hidden"
+        (click)="closeOnLink($event, contents)"
+      >
+        <summary>{{ navLabel }}</summary>
+        <nav class="pt-3" [attr.aria-label]="navLabel + ', contents'">
+          <app-docs-sidebar [sections]="sections" />
+        </nav>
+      </details>
+      @if (toc.length) {
+        <details
+          #onPage
+          class="disclosure xl:hidden"
+          (click)="closeOnLink($event, onPage)"
+        >
+          <summary>On this page</summary>
+          <div class="px-3 pt-3"><app-docs-toc [items]="toc" /></div>
+        </details>
+      }
+      <ng-content />
+    </div>
+  </div>
+
+  @if (toc.length) {
+    <aside
+      class="aside hidden w-[200px] shrink-0 flex-col gap-2.5 py-9 xl:flex"
+      aria-label="On this page"
+    >
+      <span
+        class="text-xs font-semibold uppercase tracking-[0.1em] text-ink-muted"
+        >On this page</span
+      >
+      <app-docs-toc [items]="toc" />
+      <ng-content select="[docs-aside]" />
+    </aside>
+  }
+</div>
