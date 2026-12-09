@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
+import { apiMatcher } from './shared/utils/api-routes';
 
 export const routes: Routes = [
   {
@@ -11,6 +12,14 @@ export const routes: Routes = [
       description:
         'Result, Try, Either, Nullable and Retryable for Java 8 and later. Small types that let your method signatures say what can go wrong.',
     },
+  },
+  // The API reference for every release, built from the Javadoc jars. The
+  // page sets its own title and description; unknown pages show the 404.
+  {
+    matcher: apiMatcher,
+    loadComponent: () =>
+      import('./api/api-page.component').then((m) => m.ApiPageComponent),
+    data: { layout: 'docs' },
   },
   // Keep last so dynamic routes can handle URLs without prerendered HTML.
   {

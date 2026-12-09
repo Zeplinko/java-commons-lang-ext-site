@@ -1,0 +1,29 @@
+.sidebar,
+.aside {
+  @apply sticky top-0 max-h-screen self-start overflow-y-auto;
+}
+
+.disclosure {
+  @apply mb-4 rounded-lg border border-solid border-rule bg-paper;
+
+  summary {
+    @apply cursor-pointer list-none px-4 py-3 text-[15px] font-semibold text-ink;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::after {
+      content: "▾";
+      @apply float-right text-ink-muted;
+    }
+  }
+
+  &[open] {
+    @apply pb-4;
+
+    summary::after {
+      content: "▴";
+    }
+  }
+}

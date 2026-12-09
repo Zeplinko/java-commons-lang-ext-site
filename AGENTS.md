@@ -29,12 +29,12 @@ The website of **Zeplinko Commons Lang Ext** (`org.zeplinko:commons-lang-ext`, s
 
 **Module structure:** Root `AppModule` declares only `AppComponent`. All page components are **standalone components**.
 
-**Routing:** Defined in `app-routing.module.ts`: `/` (Home) and the `**` Page not found route. **All routes are lazy-loaded** via `loadComponent`, so each page is its own JS chunk. Static routes carry `data: { title, description }` for SEO.
+**Routing:** Defined in `app-routing.module.ts`: `/` (Home), the API reference (one route with the `apiMatcher` URL matcher, see below) and the `**` Page not found route. **All routes are lazy-loaded** via `loadComponent`, so each page is its own JS chunk. Static routes carry `data: { title, description }` for SEO.
 
 **SSG / Pre-rendering:** `angular.json` configures `prerender: { routesFile: "routes.txt" }`. Both `routes.txt` and `src/sitemap.xml` are **generated at build time** from committed base files:
 
-- `scripts/build-routes.js` → `routes.txt` from `routes.base.txt` (+ generated routes, none yet)
-- `scripts/build-sitemap.js` → `src/sitemap.xml` from `sitemap.base.xml` (+ generated entries, none yet)
+- `scripts/build-routes.js` → `routes.txt` from `routes.base.txt`, plus every API page of every release (`scripts/lib/api-pages.js`)
+- `scripts/build-sitemap.js` → `src/sitemap.xml` from `sitemap.base.xml`, plus the latest release's API pages (older releases are `noindex`)
 
 Both outputs are gitignored. The build log says `Prerendered N static routes`. **When adding a new static route, add it to `app-routing.module.ts`, `routes.base.txt` and `sitemap.base.xml`.** Otherwise the route works at runtime but isn't pre-rendered or indexed, which hurts SEO.
 
@@ -77,11 +77,33 @@ Both outputs are gitignored. The build log says `Prerendered N static routes`. *
   - The chosen tool lives in `BuildToolService`, so every install card on the site follows it during a visit.
   - It is not stored in cookies or local storage.
 
+**API reference (`src/app/api/`):** pages for every release, built only from the API data (see "API data" below).
+
+- **URLs:**
+  - `/api`, `/api/<package>` and `/api/<package>/<Type>` for the latest release
+  - the same under `/api/<version>/` for older ones
+  - `apiMatcher` and `apiPath` in `src/app/shared/utils/api-routes.ts`. A version starts with a digit; a package never does.
+- **`ApiPageComponent`:**
+  - Shows the index, a package or a type: summary tables per section, inherited members, and member details with the Javadoc's own anchors.
+  - Unknown packages, types or versions show the 404 with `noindex`.
+- **Version switcher:** keeps the type (and its anchor) when the chosen release has it, otherwise goes to that release's index (`switchTarget`).
+- **Older releases:** a banner and `noindex`.
+- **Generated HTML:**
+  - It is shown through `TrustedHtmlPipe` (`bypassSecurityTrustHtml`). That is safe only because `build-api.js` stripped it; never use the pipe for anything a visitor or third party wrote.
+  - `RouterLinksDirective` (`appRouterLinks`) sends clicks on internal links in it through the router.
+  - `.z-links` underlines links in generated text.
+  - `.z-prose` styles Javadoc descriptions.
+- **Docs layout (`src/app/docs/`):** `DocsLayoutComponent` is shared by the API pages and the guides.
+  - At `xl`: sidebar, main column (up to 760px) and "On this page".
+  - Below `xl`: "On this page" folds into a disclosure at the top.
+  - Below `lg`: the sidebar folds into a disclosure too. A link chosen in a disclosure closes it.
+  - Routes set `data.layout: 'docs'` for the 1280px chrome.
+
 **Home (`src/app/home/`):** hero (chips, H1, lead, buttons, install card), the dark example panel (hidden on phones), the plain-Java vs Try comparison, "What's inside", Releases (`#releases`), Project facts and Community (`#community`).
 
 - **From the data:** the chips, versions, coordinates, team and links.
 - **From `samples/`:** every code example.
-- **What's inside** is listed in `home/whats-inside.ts`. Each entry names its API type (`package/Type`), for the Preview badges the API data adds later.
+- **What's inside** is listed in `home/whats-inside.ts`. Each entry names its API type (`package/Type`); its Preview badge comes from the latest release's API data.
 - **First mention:** the lead names the project by its `fullName` ("Zeplinko Commons Lang Ext"), as the Foundation's project-site checklist asks.
 - **JSON-LD:** Home sets a `SoftwareSourceCode` block.
 - `ZeplinkoMarkComponent`: the Zeplinko mark.

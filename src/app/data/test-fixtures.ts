@@ -1,6 +1,8 @@
 import { of } from 'rxjs';
 import { ProjectInfo, Release, TeamMember } from './interfaces';
+import { ApiIndex, ApiType, ApiVersions } from './api';
 import { DataService } from '../shared/services/data.service';
+import { ApiService } from '../shared/services/api.service';
 
 export const PROJECT_FIXTURE: ProjectInfo = {
   id: 'alpha-lib',
@@ -54,4 +56,125 @@ export const STUB_DATA_SERVICE: Pick<
   project$: of(PROJECT_FIXTURE),
   releases$: of(RELEASE_FIXTURES),
   team$: of(TEAM_FIXTURES),
+};
+
+// API data in the shape scripts/build-api.js writes.
+export const API_VERSIONS: ApiVersions = {
+  latest: '2.0.0',
+  base: 'org.example.lib',
+  versions: ['2.0.0', '1.0.0'],
+};
+
+const badges = (since?: string, preview = false, deprecated = false) => ({
+  since,
+  preview,
+  deprecated,
+});
+
+export const API_INDEX: ApiIndex = {
+  version: '2.0.0',
+  packages: [
+    {
+      name: 'core',
+      fullName: 'org.example.lib.core',
+      types: [
+        {
+          name: 'Box',
+          fullName: 'Box<T>',
+          kind: 'class',
+          firstSentence: 'Holds a value.',
+          badges: badges(),
+        },
+        {
+          name: 'Crate',
+          fullName: 'Crate',
+          kind: 'class',
+          firstSentence: 'Holds many values.',
+          badges: badges('2.0.0', true),
+        },
+      ],
+    },
+  ],
+  changes: {
+    since: '1.0.0',
+    newTypes: [{ type: 'Crate', package: 'org.example.lib.core' }],
+    newMembers: [],
+    deprecated: [],
+  },
+};
+
+export const API_INDEX_OLD: ApiIndex = {
+  version: '1.0.0',
+  packages: [
+    { ...API_INDEX.packages[0], types: [API_INDEX.packages[0].types[0]] },
+  ],
+  changes: null,
+};
+
+export const API_TYPE: ApiType = {
+  ...API_INDEX.packages[0].types[0],
+  package: 'org.example.lib.core',
+  shortPackage: 'core',
+  signatureHtml: 'public class <span>Box&lt;T&gt;</span>',
+  signature: 'public class Box<T>',
+  annotations: [],
+  inheritance: ['java.lang.Object', 'org.example.lib.core.Box&lt;T&gt;'],
+  relations: { 'Type Parameters': ['<code>T</code> - the value type'] },
+  descriptionHtml:
+    'Holds a value. See <a href="/api/core/Crate/#of-T-">Crate.of</a>.',
+  tags: {},
+  sections: [
+    {
+      id: 'static-methods',
+      members: [
+        {
+          anchor: 'make-T-',
+          name: 'make',
+          signatureHtml: 'public static Box make(T value)',
+          signature: 'public static Box make(T value)',
+          static: true,
+          annotations: [],
+          firstSentence: 'Makes a box.',
+          descriptionHtml: 'Makes a box holding the value.',
+          tags: { Parameters: ['<code>value</code> - the value'] },
+          badges: badges(),
+        },
+      ],
+    },
+    {
+      id: 'methods',
+      members: [
+        {
+          anchor: 'old--',
+          name: 'old',
+          signatureHtml: 'public void old()',
+          signature: 'public void old()',
+          static: false,
+          annotations: [],
+          deprecatedHtml: 'Use <code>make</code>',
+          firstSentence: 'Use <code>make</code>',
+          descriptionHtml: 'Does the old thing.',
+          tags: {},
+          badges: badges(undefined, false, true),
+        },
+      ],
+    },
+  ],
+  inherited: [],
+};
+
+export const STUB_API_SERVICE: Pick<
+  ApiService,
+  'versions$' | 'index' | 'type'
+> = {
+  versions$: of(API_VERSIONS),
+  index: (version: string) =>
+    of(version === '1.0.0' ? API_INDEX_OLD : API_INDEX),
+  // The requested type, with the fixture's content.
+  type: (_version: string, _pkg: string, type: string) =>
+    of(
+      type === API_TYPE.name
+        ? API_TYPE
+        : { ...API_TYPE, name: type, fullName: type },
+    ),
 };

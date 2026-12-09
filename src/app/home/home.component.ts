@@ -7,9 +7,11 @@ import {
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { combineLatest } from 'rxjs';
+import { combineLatest, map, switchMap } from 'rxjs';
 import { DataService } from '../shared/services/data.service';
 import { SeoService } from '../shared/services/seo.service';
+import { ApiService } from '../shared/services/api.service';
+import { ApiIndex } from '../data/api';
 import { ProjectInfo, Release, TeamMember } from '../data/interfaces';
 import { latestRelease, recentReleases } from '../shared/utils/releases';
 import { SAMPLES, SampleId } from '../generated/samples';
@@ -27,6 +29,15 @@ import { WHATS_INSIDE } from './whats-inside';
 
 /** Home shows the five newest releases (three on phones). */
 export const HOME_RELEASES = 5;
+
+/** The latest release's @Preview types, as "package/Type" (from the Javadoc). */
+export function previewTypes(index: ApiIndex): Set<string> {
+  return new Set(
+    index.packages.flatMap((p) =>
+      p.types.filter((t) => t.badges.preview).map((t) => `${p.name}/${t.name}`),
+    ),
+  );
+}
 
 /** Initials for a team member's avatar: "Astha Singh" → "AS", "a-anand-91119" → "AA". */
 export function initials(member: TeamMember): string {
@@ -89,6 +100,7 @@ export class HomeComponent {
   example = 'try';
 
   readonly inside = WHATS_INSIDE;
+  readonly previews;
   readonly initials = initials;
   readonly links = {
     contributing: CONTRIBUTING_URL,
@@ -96,10 +108,22 @@ export class HomeComponent {
     security: ZEPLINKO_SECURITY_URL,
   };
 
-  constructor(data: DataService, seo: SeoService, destroyRef: DestroyRef) {
+  constructor(
+    data: DataService,
+    seo: SeoService,
+    api: ApiService,
+    destroyRef: DestroyRef,
+  ) {
     this.project = toSignal(data.project$, { initialValue: null });
     this.releases = toSignal(data.releases$, { initialValue: [] as Release[] });
     this.team = toSignal(data.team$, { initialValue: [] as TeamMember[] });
+    this.previews = toSignal(
+      api.versions$.pipe(
+        switchMap((v) => api.index(v.latest)),
+        map(previewTypes),
+      ),
+      { initialValue: new Set<string>() },
+    );
 
     combineLatest([data.project$, data.releases$])
       .pipe(takeUntilDestroyed(destroyRef))

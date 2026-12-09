@@ -201,6 +201,9 @@ function cleanHtml(el, pagePath, routes) {
   const copy = el.cloneNode(true);
   sanitize(copy);
   rewriteLinks(copy, pagePath, routes);
+  // Code examples scroll sideways; make them reachable by keyboard.
+  for (const pre of copy.querySelectorAll("pre"))
+    pre.setAttribute("tabindex", "0");
   return html(copy);
 }
 

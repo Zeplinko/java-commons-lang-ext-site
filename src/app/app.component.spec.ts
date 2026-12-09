@@ -9,7 +9,8 @@ import { ZeplinkoBarComponent } from './shared/components/zeplinko-bar/zeplinko-
 import { ProjectHeaderComponent } from './shared/components/project-header/project-header.component';
 import { ProjectFooterComponent } from './shared/components/project-footer/project-footer.component';
 import { DataService } from './shared/services/data.service';
-import { STUB_DATA_SERVICE } from './data/test-fixtures';
+import { STUB_API_SERVICE, STUB_DATA_SERVICE } from './data/test-fixtures';
+import { ApiService } from './shared/services/api.service';
 
 describe('AppComponent', () => {
   beforeEach(() => {
@@ -21,7 +22,10 @@ describe('AppComponent', () => {
         ProjectFooterComponent,
       ],
       declarations: [AppComponent],
-      providers: [{ provide: DataService, useValue: STUB_DATA_SERVICE }],
+      providers: [
+        { provide: DataService, useValue: STUB_DATA_SERVICE },
+        { provide: ApiService, useValue: STUB_API_SERVICE },
+      ],
     });
     registerIcons(
       TestBed.inject(MatIconRegistry),

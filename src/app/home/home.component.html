@@ -130,9 +130,15 @@
               [routerLink]="item.guide"
               class="flex flex-col gap-0.5 py-3 pr-6 text-ink no-underline hover:no-underline sm:gap-2 sm:pb-7 sm:pt-6"
             >
-              <code class="text-[15px] font-medium text-accent sm:text-base">{{
-                item.name
-              }}</code>
+              <span class="flex flex-wrap items-center gap-2">
+                <code
+                  class="text-[15px] font-medium text-accent sm:text-base"
+                  >{{ item.name }}</code
+                >
+                @if (previews().has(item.type)) {
+                  <span class="z-badge z-badge-preview">Preview</span>
+                }
+              </span>
               <span class="text-[15px] text-ink-2 sm:text-base">{{
                 item.text
               }}</span>
