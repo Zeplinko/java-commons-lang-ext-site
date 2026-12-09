@@ -265,3 +265,77 @@ test("makes heading ids from text", () => {
     "try-exceptions-as-values",
   );
 });
+
+const { changelogMarkdown, deprecationsTable } = require("../build-docs.js");
+
+const HISTORY = {
+  latest: "2.0.0",
+  base: "org.example.lib",
+  releases: [
+    {
+      version: "2.0.0",
+      date: "2026-03-02",
+      headline: "Crates",
+      changes: {
+        since: "1.0.0",
+        newTypes: [{ type: "Crate", package: "org.example.lib.core" }],
+        newMembers: [
+          {
+            type: "Try",
+            package: "org.example.lib.core",
+            member: "run",
+            anchor: "run-org.example.lib.ThrowingRunnable-",
+          },
+        ],
+        deprecated: [
+          {
+            type: "Try",
+            package: "org.example.lib.core",
+            member: "old",
+            anchor: "old--",
+          },
+        ],
+      },
+    },
+    {
+      version: "1.0.0",
+      date: "2024-01-05",
+      headline: "First stable release",
+      changes: null,
+    },
+  ],
+};
+
+test("writes the changelog from each release's changes", () => {
+  const md = changelogMarkdown(HISTORY);
+  assert.match(
+    md,
+    /^## 2\.0\.0\n\n2 March 2026 · Crates · \[API reference for 2\.0\.0\]\(\/api\)/,
+  );
+  assert.match(
+    md,
+    /\*\*New types\*\*\n\n- <a class="api-ref" href="\/api\/core\/Crate\/"><code>Crate<\/code><\/a>/,
+  );
+  assert.match(md, /<code>Try\.run\(ThrowingRunnable\)<\/code>/);
+  assert.match(
+    md,
+    /\*\*Deprecated\*\*\n\n- <a class="api-ref" href="\/api\/core\/Try\/#old--"><code>Try\.old\(\)<\/code><\/a>/,
+  );
+  assert.match(
+    md,
+    /## 1\.0\.0\n\n5 January 2024 · First stable release · \[API reference for 1\.0\.0\]\(\/api\/1\.0\.0\)\n\nThe first stable release\./,
+  );
+});
+
+test("lists deprecated methods with the release that deprecated them", () => {
+  const withNote = new Map(API.types);
+  const tryCopy = JSON.parse(JSON.stringify(tryType));
+  tryCopy.sections[1].members[2].deprecatedHtml = "Use <code>run</code>";
+  withNote.set("core/Try", tryCopy);
+  const html = deprecationsTable(HISTORY, { latest: "2.0.0", types: withNote });
+  assert.match(
+    html,
+    /<tr><td><a class="api-ref" href="\/api\/core\/Try\/#old--"><code>Try\.old\(\)<\/code><\/a><\/td><td>2\.0\.0<\/td><td>Use <code>run<\/code><\/td><\/tr>/,
+  );
+  assert.equal((html.match(/<tr><td>/g) || []).length, 1);
+});
