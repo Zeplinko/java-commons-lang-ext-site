@@ -339,3 +339,48 @@ test("lists deprecated methods with the release that deprecated them", () => {
   );
   assert.equal((html.match(/<tr><td>/g) || []).length, 1);
 });
+
+const { searchEntries } = require("../build-docs.js");
+
+test("indexes guides, their sections, and the API's types and members", () => {
+  const guide = {
+    slug: "try",
+    meta: { title: "Try", description: "Keep the exception." },
+    blocks: [
+      {
+        type: "html",
+        html: '<p>Intro.</p><h2 id="recovering">Recovering &amp; more</h2><p>Use <code>recover</code> <span class=\"z-badge z-badge-preview\">Preview</span>.',
+      },
+      { type: "sample", code: "Try.to(() -> 1);" },
+      { type: "html", html: "</p>" },
+    ],
+  };
+  const entries = searchEntries([guide], API);
+  const by = (t) => entries.find((e) => e.t === t);
+
+  assert.deepEqual(by("Try"), {
+    k: "guide",
+    t: "Try",
+    u: "/docs/try",
+    s: "Keep the exception.",
+  });
+  assert.deepEqual(by("Recovering & more"), {
+    k: "section",
+    t: "Recovering & more",
+    p: "Try",
+    u: "/docs/try#recovering",
+    s: "Use recover. Try.to(() -> 1);",
+  });
+  assert.equal(entries.filter((e) => e.k === "type").length, 2);
+  assert.deepEqual(by("Try.run(ThrowingRunnable)"), {
+    k: "member",
+    t: "Try.run(ThrowingRunnable)",
+    n: "run",
+    p: "Try",
+    u: "/api/core/Try#run-org.example.lib.ThrowingRunnable-",
+    s: "run does a thing.",
+    b: "p",
+  });
+  assert.equal(by("Try.old()").b, "d");
+  assert.equal(by("Try.to(Callable)").b, undefined);
+});

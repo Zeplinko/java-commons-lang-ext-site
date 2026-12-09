@@ -43,6 +43,8 @@
  *
  * Output (git-ignored, rewritten on every run):
  *   src/assets/docs/manifest.json     sections and guides, in order
+ *   src/assets/docs/search-index.json guides, their sections, and the latest
+ *                                     release's types and members, for search
  *   src/assets/docs/pages/<slug>.json one guide: blocks, headings, prev/next
  *
  * Run automatically by `npm run build` (see build.sh) and before `npm test`,
@@ -473,6 +475,97 @@ function deprecationsTable(history, api) {
 }
 
 // ---------------------------------------------------------------------------
+// Search index
+
+const ENTITIES = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  "#39": "'",
+  nbsp: " ",
+  "#160": " ",
+};
+
+function plainText(html) {
+  return String(html || "")
+    .replace(/<span class="z-badge[^"]*">[^<]*<\/span>/g, "")
+    .replace(/<\/?(?:a|code|em|strong|span|b|i|sup|sub)\b[^>]*>/g, "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&(amp|lt|gt|quot|#39|nbsp|#160);/g, (_, e) => ENTITIES[e])
+    .replace(/\s+/g, " ")
+    .replace(/ ([.,;:!?])(?=\s|$)/g, "$1")
+    .trim();
+}
+
+function snippet(text, max = 160) {
+  return text.length <= max
+    ? text
+    : `${text.slice(0, max - 1).replace(/\s+\S*$/, "")}…`;
+}
+
+function flags(badges) {
+  return (
+    (badges.preview ? "p" : "") + (badges.deprecated ? "d" : "") || undefined
+  );
+}
+
+/**
+ * Search entries: { k: kind, t: title, u: in-app URL, s: snippet,
+ * p?: parent (guide or type), n?: member name, b?: "p" Preview / "d"
+ * Deprecated }. Kinds: guide, section (a guide's H2), type, member.
+ */
+function searchEntries(guides, api) {
+  const entries = [];
+  for (const g of guides) {
+    const link = guideLink(g.slug);
+    entries.push({
+      k: "guide",
+      t: g.meta.title,
+      u: link,
+      s: snippet(g.meta.description),
+    });
+    const html = g.blocks
+      .map((b) =>
+        b.type === "html" ? b.html : b.type === "sample" ? b.code : "",
+      )
+      .join("\n");
+    const parts = html.split(/<h2 id="([^"]+)">([\s\S]*?)<\/h2>/);
+    for (let i = 1; i < parts.length; i += 3) {
+      entries.push({
+        k: "section",
+        t: plainText(parts[i + 1]),
+        p: g.meta.title,
+        u: `${link}#${parts[i]}`,
+        s: snippet(plainText(parts[i + 2])),
+      });
+    }
+  }
+  for (const type of api.types.values()) {
+    const route = typeRoute(type).replace(/\/$/, "");
+    entries.push({
+      k: "type",
+      t: type.name,
+      u: route,
+      s: snippet(plainText(type.firstSentence)),
+      b: flags(type.badges),
+    });
+    for (const member of type.sections.flatMap((sec) => sec.members)) {
+      entries.push({
+        k: "member",
+        t: memberLabel(type.name, member.name, member.anchor),
+        n: member.name,
+        p: type.name,
+        u: `${route}#${member.anchor}`,
+        s: snippet(plainText(member.deprecatedHtml || member.firstSentence)),
+        b: flags(member.badges),
+      });
+    }
+  }
+  return entries;
+}
+
+// ---------------------------------------------------------------------------
 // Markdown
 
 function slugify(text) {
@@ -741,6 +834,11 @@ function main() {
     path.join(OUT_DIR, "manifest.json"),
     JSON.stringify(manifest),
   );
+  const entries = searchEntries(guides, api);
+  fs.writeFileSync(
+    path.join(OUT_DIR, "search-index.json"),
+    JSON.stringify({ version: vars.version, entries }),
+  );
   guides.forEach((g, i) => {
     const near = (o) => o && { title: o.meta.title, link: guideLink(o.slug) };
     const page = {
@@ -762,7 +860,7 @@ function main() {
     );
   });
   console.log(
-    `✓ src/assets/docs: ${guides.length} guide(s) in ${manifest.sections.length} section(s), against the ${api.latest} API`,
+    `✓ src/assets/docs: ${guides.length} guide(s) in ${manifest.sections.length} section(s), ${entries.length} search entries, against the ${api.latest} API`,
   );
 }
 
@@ -775,6 +873,7 @@ module.exports = {
   changelogMarkdown,
   deprecationsTable,
   renderGuide,
+  searchEntries,
   slugify,
   DocsError,
 };

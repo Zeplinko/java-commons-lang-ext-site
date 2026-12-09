@@ -7,6 +7,8 @@ import { ProjectHeaderComponent } from './project-header.component';
 import { DataService } from '../../services/data.service';
 import { STUB_DATA_SERVICE } from '../../../data/test-fixtures';
 import { registerIcons } from '../../icons';
+import { provideHttpClient, withXhr } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 @Component({ template: '' })
 class BlankComponent {}
@@ -21,6 +23,8 @@ describe('ProjectHeaderComponent', () => {
           { path: 'api', component: BlankComponent },
         ]),
         { provide: DataService, useValue: STUB_DATA_SERVICE },
+        provideHttpClient(withXhr()),
+        provideHttpClientTesting(),
       ],
     });
     registerIcons(
@@ -118,5 +122,23 @@ describe('ProjectHeaderComponent', () => {
     expect(host.querySelector('#project-nav')?.classList).not.toContain(
       'is-open',
     );
+  });
+
+  it('shows search only on docs and API pages, with a phone toggle', () => {
+    const fixture = render();
+    const host: HTMLElement = fixture.nativeElement;
+    expect(host.querySelector('app-docs-search')).toBeNull();
+
+    fixture.componentRef.setInput('search', true);
+    fixture.detectChanges();
+    expect(host.querySelectorAll('app-docs-search').length).toBe(1);
+    const toggle = host.querySelector<HTMLButtonElement>(
+      'button[aria-controls="phone-search"]',
+    )!;
+    expect(toggle.getAttribute('aria-label')).toBe('Search');
+    toggle.click();
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(host.querySelector('#phone-search app-docs-search')).toBeTruthy();
   });
 });

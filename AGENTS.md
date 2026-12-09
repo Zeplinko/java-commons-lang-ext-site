@@ -99,6 +99,12 @@ Both outputs are gitignored. The build log says `Prerendered N static routes`. *
   - Below `xl`: "On this page" folds into a disclosure at the top.
   - Below `lg`: the sidebar folds into a disclosure too. A link chosen in a disclosure closes it.
   - Routes set `data.layout: 'docs'` for the 1280px chrome.
+- **Late anchors:** guide and API pages fetch their content after navigation ends, too late for the router's `anchorScrolling`. `LateAnchorService` waits up to five seconds for a missing `#fragment` to appear, then scrolls to it with the router's offset.
+- **Search (`DocsSearchComponent`):**
+  - It is in the header on docs and API pages: inline from `xl`, and below that a search button opens a row under the header.
+  - It searches `search-index.json`, which `build-docs.js` writes: each guide, each guide's H2 sections, and every type and member of the latest release. Snippets are plain text: the guide description, the section's opening text, or the Javadoc first sentence.
+  - The index loads the first time the box gets focus. Ranking is in `shared/utils/search.ts`: every word must match. `Type#member` or `Type.member` goes straight to members.
+  - It is a WAI-ARIA combobox: arrow keys, Enter, Escape, `aria-activedescendant`, and a polite live region with the result count. `/` focuses it unless the reader is typing in another field.
 
 **Guides (`docs/*.md` → `src/app/docs/`):** Markdown in this repo, turned into page data at build time by `scripts/build-docs.js`. They are shown by `GuidePageComponent` on the docs layout at `/docs` (the Introduction) and `/docs/<slug>`.
 
@@ -112,7 +118,7 @@ Both outputs are gitignored. The build log says `Prerendered N static routes`. *
   - `<!-- api-changelog -->` writes every release: headline, date, and the types and methods it added or deprecated (the diff build-api.js works out between consecutive jars).
   - `<!-- api-deprecations -->` writes a table of the latest release's deprecated methods, the release that deprecated each, and the Javadoc's note on what to use instead.
   - The Changelog and Upgrading guides use them, so only each release's headline is written by hand.
-- **Output:** the git-ignored `src/assets/docs/` (`manifest.json` and `pages/<slug>.json`). Each guide becomes blocks: prose HTML, a sample (with Copy), or the install card.
+- **Output:** the git-ignored `src/assets/docs/` (`manifest.json`, `pages/<slug>.json` and `search-index.json`). Each guide becomes blocks: prose HTML, a sample (with Copy), or the install card.
 - **Adding a guide:** add one Markdown file. It joins the sidebar, prev/next, `routes.txt` and the sitemap on its own.
 - **"Edit this page on GitHub"** opens `docs/<slug>.md` on `staging`.
 
