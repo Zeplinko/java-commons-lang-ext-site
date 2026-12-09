@@ -23,6 +23,12 @@
  *
  * Also:
  *   <!-- install-card -->               the Maven/Gradle install card
+ *   <!-- api-changelog -->              every release: headline, date, and the
+ *                                       types and methods it added or deprecated,
+ *                                       worked out by build-api.js from the jars
+ *   <!-- api-deprecations -->           every deprecated method of the latest
+ *                                       release, when it was deprecated, and the
+ *                                       Javadoc's note on what to use instead
  *   :::note / :::warning … :::          callouts
  *   {{version}} {{groupId}} {{artifactId}}  from the data
  *
@@ -170,6 +176,24 @@ function anchorParams(anchor, name) {
   });
 }
 
+/**
+ * "(Class, Function)" for a method or constructor; nothing for a field or an
+ * enum constant, whose Javadoc anchor is just its name.
+ */
+function paramList(anchor, memberName) {
+  return anchor === memberName
+    ? ""
+    : `(${anchorParams(anchor, memberName).join(", ")})`;
+}
+
+/** "Try.recover(Class, Function)", or "new Container(T)" for a constructor. */
+function memberLabel(typeName, memberName, anchor) {
+  const simpleType = typeName.split(".").pop();
+  if (memberName === simpleType)
+    return `new ${typeName}${paramList(anchor, memberName)}`;
+  return `${typeName}.${memberName}${paramList(anchor, memberName)}`;
+}
+
 const typeRoute = (type) => `/api/${type.shortPackage}/${type.name}/`;
 
 /** Finds a type by its simple name ("Try", "Retryable.Outcome"). */
@@ -313,7 +337,7 @@ function apiTable(spec, api, where) {
         `${where}: ${typeName} has no member "${memberName}" in the ${api.latest} API`,
       );
     for (const { owner, member } of found) {
-      const label = `${memberName}(${anchorParams(member.anchor, member.name).join(", ")})`;
+      const label = `${memberName}${paramList(member.anchor, member.name)}`;
       rows.push(
         `<tr><td><a class="api-ref" href="${typeRoute(owner)}#${escapeHtml(member.anchor)}"><code>${escapeHtml(label)}</code></a>${badgesHtml(member.badges, { since: true })}</td>` +
           `<td>${member.firstSentence || ""}</td></tr>`,
@@ -333,6 +357,117 @@ function apiTable(spec, api, where) {
   return (
     `<div class="z-table-wrap" tabindex="0" role="region" aria-label="Methods: ${escapeHtml(names.join(", "))}"><table class="api-table">` +
     '<thead><tr><th scope="col">Method</th><th scope="col">What it does</th></tr></thead>' +
+    `<tbody>${rows.join("")}</tbody></table></div>`
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Release history, for the Changelog and Upgrading pages
+
+/** Every release, newest first, with its changes (from build-api.js). */
+function loadHistory(apiDir = API_DIR, dataDir = DATA_DIR) {
+  const { latest, base, versions } = JSON.parse(
+    fs.readFileSync(path.join(apiDir, "versions.json"), "utf8"),
+  );
+  const releases = JSON.parse(
+    fs.readFileSync(path.join(dataDir, "releases.json"), "utf8"),
+  );
+  return {
+    latest,
+    base,
+    releases: versions.map((version) => ({
+      ...releases.find((r) => r.version === version),
+      changes: JSON.parse(
+        fs.readFileSync(path.join(apiDir, version, "index.json"), "utf8"),
+      ).changes,
+    })),
+  };
+}
+
+const shortPkg = (pkg, base) =>
+  base && pkg.startsWith(`${base}.`) ? pkg.slice(base.length + 1) : pkg;
+
+function changeLink(ref, version, history) {
+  const root = version === history.latest ? "/api" : `/api/${version}`;
+  const href = `${root}/${shortPkg(ref.package, history.base)}/${ref.type}/${ref.anchor ? `#${ref.anchor}` : ""}`;
+  const label = ref.member
+    ? memberLabel(ref.type, ref.member, ref.anchor)
+    : ref.type;
+  return `<a class="api-ref" href="${escapeHtml(href)}"><code>${escapeHtml(label)}</code></a>`;
+}
+
+function longDate(iso) {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+/** <!-- api-changelog --> → Markdown: one H2 per release. */
+function changelogMarkdown(history) {
+  return history.releases
+    .map(({ version, date, headline, changes }) => {
+      const api = version === history.latest ? "/api" : `/api/${version}`;
+      const out = [
+        `## ${version}`,
+        "",
+        `${longDate(date)} · ${headline} · [API reference for ${version}](${api})`,
+        "",
+      ];
+      if (!changes) {
+        out.push("The first stable release.", "");
+        return out.join("\n");
+      }
+      const list = (title, refs) => {
+        if (!refs.length) return;
+        out.push(
+          `**${title}**`,
+          "",
+          ...refs.map((r) => `- ${changeLink(r, version, history)}`),
+          "",
+        );
+      };
+      list("New types", changes.newTypes);
+      list("New methods", changes.newMembers);
+      list("Deprecated", changes.deprecated);
+      if (
+        !changes.newTypes.length &&
+        !changes.newMembers.length &&
+        !changes.deprecated.length
+      ) {
+        out.push(`No API changes since ${changes.since}.`, "");
+      }
+      return out.join("\n");
+    })
+    .join("\n");
+}
+
+/** <!-- api-deprecations --> → a table of the latest release's deprecated members. */
+function deprecationsTable(history, api) {
+  const deprecatedIn = new Map();
+  for (const { version, changes } of [...history.releases].reverse()) {
+    for (const ref of changes?.deprecated ?? []) {
+      const key = `${shortPkg(ref.package, history.base)}/${ref.type}#${ref.anchor}`;
+      if (!deprecatedIn.has(key)) deprecatedIn.set(key, version);
+    }
+  }
+  const rows = [];
+  for (const [key, type] of api.types) {
+    for (const member of type.sections.flatMap((sec) => sec.members)) {
+      if (!member.badges.deprecated) continue;
+      const label = memberLabel(type.name, member.name, member.anchor);
+      rows.push(
+        `<tr><td><a class="api-ref" href="${typeRoute(type)}#${escapeHtml(member.anchor)}"><code>${escapeHtml(label)}</code></a></td>` +
+          `<td>${deprecatedIn.get(`${key}#${member.anchor}`) ?? ""}</td>` +
+          `<td>${member.deprecatedHtml ?? ""}</td></tr>`,
+      );
+    }
+  }
+  return (
+    '<div class="z-table-wrap" tabindex="0" role="region" aria-label="Deprecated methods"><table class="api-table">' +
+    '<thead><tr><th scope="col">Deprecated</th><th scope="col">In</th><th scope="col">Use instead (from the Javadoc)</th></tr></thead>' +
     `<tbody>${rows.join("")}</tbody></table></div>`
   );
 }
@@ -440,7 +575,7 @@ const BLOCK_DIRECTIVE =
  * One guide's body → blocks: { type: 'html', html } | { type: 'sample', id,
  * code, html } | { type: 'install-card' }.
  */
-function renderGuide(body, { file, api, samples, vars }) {
+function renderGuide(body, { file, api, samples, vars, history }) {
   const state = { file, ids: new Set(), headings: [], tables: 0 };
   const marked = makeMarked(state);
   let text = body.replace(
@@ -450,6 +585,18 @@ function renderGuide(body, { file, api, samples, vars }) {
   const unknownVar = text.match(/\{\{\s*([^}]+?)\s*\}\}/);
   if (unknownVar)
     throw new DocsError(`${file}: unknown variable {{${unknownVar[1]}}}`);
+  text = text.replace(/^<!--\s*api-changelog\s*-->\s*$/m, () => {
+    if (!history)
+      throw new DocsError(`${file}: api-changelog needs the release history`);
+    return changelogMarkdown(history);
+  });
+  text = text.replace(/^<!--\s*api-deprecations\s*-->\s*$/m, () => {
+    if (!history)
+      throw new DocsError(
+        `${file}: api-deprecations needs the release history`,
+      );
+    return `\n${deprecationsTable(history, api)}\n`;
+  });
   text = text.replace(
     /<!--\s*api-table:([^>]*?)-->/g,
     (_, spec) => `\n${apiTable(spec, api, file)}\n`,
@@ -485,7 +632,7 @@ function renderGuide(body, { file, api, samples, vars }) {
   }
   pushHtml(rest);
   const leftover = rest.match(
-    /<!--\s*(sample|install-card|api-table)\b[^>]*-->/,
+    /<!--\s*(sample|install-card|api-table|api-changelog|api-deprecations)\b[^>]*-->/,
   );
   if (leftover)
     throw new DocsError(`${file}: "${leftover[0]}" must stand on its own line`);
@@ -527,6 +674,7 @@ function main() {
     artifactId: project.maven.artifactId,
   };
   const api = loadApi();
+  const history = loadHistory();
   const samples = readSamples();
 
   const files = fs
@@ -565,7 +713,7 @@ function main() {
       file,
       meta,
       apiType,
-      ...renderGuide(body, { file, api, samples, vars }),
+      ...renderGuide(body, { file, api, samples, vars, history }),
     };
   });
   guides.sort(
@@ -624,6 +772,8 @@ module.exports = {
   resolveRef,
   replaceApiRefs,
   apiTable,
+  changelogMarkdown,
+  deprecationsTable,
   renderGuide,
   slugify,
   DocsError,

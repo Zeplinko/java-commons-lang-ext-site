@@ -108,6 +108,10 @@ Both outputs are gitignored. The build log says `Prerendered N static routes`. *
   - `<!-- api-table: Type#a Type#b -->` makes a table of members with their badges and Javadoc first sentence. A bare name lists every overload.
 - **Java code comes only from `samples/`:** `<!-- sample: id -->`. A ```java block is an error. Other fences (xml, kotlin, groovy, bash, text) are highlighted at build time.
 - **Also available:** `<!-- install-card -->`, `:::note` / `:::warning` callouts, and `{{version}}`, `{{groupId}}` and `{{artifactId}}`.
+- **Generated reference pages:**
+  - `<!-- api-changelog -->` writes every release: headline, date, and the types and methods it added or deprecated (the diff build-api.js works out between consecutive jars).
+  - `<!-- api-deprecations -->` writes a table of the latest release's deprecated methods, the release that deprecated each, and the Javadoc's note on what to use instead.
+  - The Changelog and Upgrading guides use them, so only each release's headline is written by hand.
 - **Output:** the git-ignored `src/assets/docs/` (`manifest.json` and `pages/<slug>.json`). Each guide becomes blocks: prose HTML, a sample (with Copy), or the install card.
 - **Adding a guide:** add one Markdown file. It joins the sidebar, prev/next, `routes.txt` and the sitemap on its own.
 - **"Edit this page on GitHub"** opens `docs/<slug>.md` on `staging`.
