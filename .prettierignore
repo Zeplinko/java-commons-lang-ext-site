@@ -9,3 +9,4 @@ src/app/generated
 samples/target
 .cache
 src/assets/api
+src/assets/docs
