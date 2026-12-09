@@ -6,6 +6,9 @@
   Skip to content
 </a>
 
+<app-zeplinko-bar [wide]="wide()" />
+<app-project-header [wide]="wide()" />
 <main #mainContent id="main-content" tabindex="-1" class="flex flex-1 flex-col">
   <router-outlet></router-outlet>
 </main>
+<app-project-footer [wide]="wide()" />

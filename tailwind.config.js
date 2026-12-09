@@ -11,6 +11,26 @@ module.exports = {
     extend: {
       colors: {
         primary: "rgb(var(--color-primary) / <alpha-value>)",
+        // The project accent. A CSS variable, so the next project site changes
+        // one value (see :root in styles.scss).
+        accent: {
+          DEFAULT: "rgb(var(--color-accent) / <alpha-value>)",
+          dark: "rgb(var(--color-accent-dark) / <alpha-value>)",
+          soft: "rgb(var(--color-accent-soft) / <alpha-value>)",
+        },
+        chip: "#EEF0F3",
+        code: {
+          bg: "#11151C",
+          text: "#E6E9EF",
+          rule: "#262C37",
+          tab: "#9AA3B0",
+          "tab-on": "#B9A6F0",
+        },
+        callout: {
+          "warn-bg": "#FBEAD3",
+          "warn-fg": "#5C3205",
+          "warn-icon": "#874A07",
+        },
         ink: { DEFAULT: "#12161D", 2: "#3D4552", muted: "#586170" },
         paper: "#F6F7F9",
         rule: { DEFAULT: "#DCDFE5", light: "#ECEEF2", strong: "#C5CAD3" },
@@ -37,6 +57,7 @@ module.exports = {
       },
       maxWidth: {
         site: "1200px",
+        docs: "1280px",
       },
     },
   },

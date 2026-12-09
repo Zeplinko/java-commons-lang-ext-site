@@ -5,12 +5,23 @@ import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
 import { routes } from './app-routing.module';
 import { registerIcons } from './shared/icons';
+import { ZeplinkoBarComponent } from './shared/components/zeplinko-bar/zeplinko-bar.component';
+import { ProjectHeaderComponent } from './shared/components/project-header/project-header.component';
+import { ProjectFooterComponent } from './shared/components/project-footer/project-footer.component';
+import { DataService } from './shared/services/data.service';
+import { STUB_DATA_SERVICE } from './data/test-fixtures';
 
 describe('AppComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [RouterModule.forRoot(routes)],
+      imports: [
+        RouterModule.forRoot(routes),
+        ZeplinkoBarComponent,
+        ProjectHeaderComponent,
+        ProjectFooterComponent,
+      ],
       declarations: [AppComponent],
+      providers: [{ provide: DataService, useValue: STUB_DATA_SERVICE }],
     });
     registerIcons(
       TestBed.inject(MatIconRegistry),
@@ -24,12 +35,20 @@ describe('AppComponent', () => {
     expect(app).toBeTruthy();
   });
 
-  it('renders the page inside main, after a skip link', () => {
+  it('renders the Zeplinko bar, header, main and footer, after a skip link', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
     const host: HTMLElement = fixture.nativeElement;
+    const order = [...host.children].map((el) => el.tagName.toLowerCase());
+    expect(order).toEqual([
+      'a',
+      'app-zeplinko-bar',
+      'app-project-header',
+      'main',
+      'app-project-footer',
+    ]);
     expect(host.querySelector('a[href="#main-content"]')).toBeTruthy();
-    expect(host.querySelector('main#main-content')).toBeTruthy();
+    expect(host.querySelector('app-project-footer footer nav')).toBeTruthy();
   });
 
   it('renders Home at the root with the home title', async () => {

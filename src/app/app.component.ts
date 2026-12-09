@@ -3,6 +3,7 @@ import {
   DestroyRef,
   OnInit,
   ChangeDetectionStrategy,
+  signal,
 } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -17,6 +18,9 @@ import { SeoService } from './shared/services/seo.service';
   standalone: false,
 })
 export class AppComponent implements OnInit {
+  /** Docs and API routes set data.layout = 'docs' for the wider 1280px chrome. */
+  readonly wide = signal(false);
+
   constructor(
     private readonly router: Router,
     private readonly activatedRoute: ActivatedRoute,
@@ -38,6 +42,7 @@ export class AppComponent implements OnInit {
     while (route.firstChild) route = route.firstChild;
 
     const data = route.snapshot.data;
+    this.wide.set(data['layout'] === 'docs');
     if (!data['title']) {
       // Dynamic route: the component handles its own SEO
       return;

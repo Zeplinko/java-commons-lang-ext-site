@@ -1,0 +1,26 @@
+<footer class="border-0 border-t border-solid border-rule bg-paper">
+  @if (project(); as p) {
+    <div
+      class="mx-auto flex flex-col gap-4 px-5 pb-9 pt-7 text-sm text-ink-muted sm:px-8 md:flex-row md:flex-wrap md:items-center md:justify-between md:py-10"
+      [class.max-w-docs]="wide"
+      [class.max-w-site]="!wide"
+    >
+      <p class="m-0 flex items-center gap-2.5">
+        <app-zeplinko-mark [size]="20" class="hidden md:inline-flex" />
+        <span
+          >{{ p.name }} is a project of
+          <a [href]="zeplinkoUrl" class="font-semibold text-ink">Zeplinko</a>,
+          licensed under the {{ p.license.name }}.</span
+        >
+      </p>
+      <nav aria-label="Footer" class="flex flex-wrap gap-x-5 gap-y-2.5">
+        <a [href]="p.license.url" class="text-ink-2 hover:text-ink">License</a>
+        @for (link of policyLinks; track link.name) {
+          <a [href]="link.href" class="text-ink-2 hover:text-ink">{{
+            link.name
+          }}</a>
+        }
+      </nav>
+    </div>
+  }
+</footer>

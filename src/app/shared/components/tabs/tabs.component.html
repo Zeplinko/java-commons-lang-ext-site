@@ -1,0 +1,28 @@
+<div class="tab-row" [class.is-dark]="variant === 'dark'">
+  <div
+    role="tablist"
+    class="flex"
+    [attr.aria-label]="label"
+    (keydown)="onKeydown($event)"
+  >
+    @for (tab of tabs; track tab.id) {
+      <button
+        #tab
+        type="button"
+        role="tab"
+        class="tab"
+        [id]="tabId(tab)"
+        [attr.aria-selected]="tab.id === selected"
+        [attr.aria-controls]="panelId"
+        [attr.tabindex]="tab.id === selected ? 0 : -1"
+        (click)="select(tab)"
+      >
+        {{ tab.label }}
+      </button>
+    }
+  </div>
+  <ng-content select="[tabs-actions]" />
+</div>
+<div role="tabpanel" [id]="panelId" [attr.aria-labelledby]="selectedTabId">
+  <ng-content />
+</div>
