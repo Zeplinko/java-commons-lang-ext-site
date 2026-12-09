@@ -1,4 +1,9 @@
-import { installSnippet, latestRelease, recentReleases } from './releases';
+import {
+  installSnippet,
+  installSnippetHtml,
+  latestRelease,
+  recentReleases,
+} from './releases';
 import { RELEASE_FIXTURES } from '../../data/test-fixtures';
 
 describe('release helpers', () => {
@@ -39,6 +44,25 @@ describe('release helpers', () => {
   it('builds the Gradle Groovy DSL dependency', () => {
     expect(installSnippet('gradle-groovy', coords, '2.1.0')).toBe(
       "dependencies {\n    implementation 'org.example:alpha-lib:2.1.0'\n}",
+    );
+  });
+});
+
+describe('installSnippetHtml', () => {
+  const coords = { groupId: 'org.example', artifactId: 'alpha-lib' };
+
+  it('escapes the XML and marks the Maven tag names', () => {
+    expect(installSnippetHtml('maven', coords, '1.0.0').split('\n')[1]).toBe(
+      '  &lt;<span class="token keyword">groupId</span>&gt;org.example&lt;/<span class="token keyword">groupId</span>&gt;',
+    );
+  });
+
+  it('marks the Gradle coordinates as a string', () => {
+    expect(installSnippetHtml('gradle-kotlin', coords, '1.0.0')).toContain(
+      'implementation(<span class="token string">"org.example:alpha-lib:1.0.0"</span>)',
+    );
+    expect(installSnippetHtml('gradle-groovy', coords, '1.0.0')).toContain(
+      'implementation <span class="token string">\'org.example:alpha-lib:1.0.0\'</span>',
     );
   });
 });

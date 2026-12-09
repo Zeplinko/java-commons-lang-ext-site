@@ -72,6 +72,17 @@ Both outputs are gitignored. The build log says `Prerendered N static routes`. *
 - **`TabsComponent`:** WAI-ARIA tabs with manual activation. The arrow keys, Home and End move focus; Enter, Space or a click selects. The panel is the projected content, and an element with the `tabs-actions` attribute sits at the end of the tab row.
 - **`CodeBlockComponent`:** shows build-time highlighted HTML through `[innerHTML]`. The sanitizer keeps Prism's spans and classes, so no bypass is needed.
 - **`CopyButtonComponent`:** uses the Clipboard API and announces "Copied" in a polite live region. If the clipboard refuses, it selects the code instead.
+- **`InstallCardComponent`:** the dependency snippet for Maven, Gradle Kotlin DSL and Gradle Groovy DSL, built from the coordinates and the latest version, with Copy.
+  - The chosen tool lives in `BuildToolService`, so every install card on the site follows it during a visit.
+  - It is not stored in cookies or local storage.
+
+**Home (`src/app/home/`):** hero (chips, H1, lead, buttons, install card), the dark example panel (hidden on phones), the plain-Java vs Try comparison, "What's inside", Releases (`#releases`), Project facts and Community (`#community`).
+
+- **From the data:** the chips, versions, coordinates, team and links.
+- **From `samples/`:** every code example.
+- **What's inside** is listed in `home/whats-inside.ts`. Each entry names its API type (`package/Type`), for the Preview badges the API data adds later.
+- **First mention:** the lead names the project by its `fullName` ("Zeplinko Commons Lang Ext"), as the Foundation's project-site checklist asks.
+- **JSON-LD:** Home sets a `SoftwareSourceCode` block.
 - `ZeplinkoMarkComponent`: the Zeplinko mark.
 
 **Responsive design:** All pages must work on both desktop and mobile. Use Tailwind responsive breakpoints (`sm:`, `md:`, `lg:`, `xl:`), and never build desktop-only layouts.

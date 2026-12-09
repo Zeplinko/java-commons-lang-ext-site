@@ -1,4 +1,4 @@
-<div class="tab-row" [class.is-dark]="variant === 'dark'">
+<div class="tab-row" [class.is-dark]="variant === 'dark'" [class]="rowClass">
   <div
     role="tablist"
     class="flex"
@@ -17,7 +17,12 @@
         [attr.tabindex]="tab.id === selected ? 0 : -1"
         (click)="select(tab)"
       >
-        {{ tab.label }}
+        @if (tab.shortLabel) {
+          <span class="sm:hidden">{{ tab.shortLabel }}</span
+          ><span class="hidden sm:inline">{{ tab.label }}</span>
+        } @else {
+          {{ tab.label }}
+        }
       </button>
     }
   </div>

@@ -1,9 +1,317 @@
-<section class="z-container flex flex-1 flex-col justify-center py-16 sm:py-24">
-  <div class="flex max-w-2xl flex-col gap-5">
-    <p class="z-eyebrow">A Zeplinko project</p>
-    <h1 class="z-display">Commons Lang Ext</h1>
-    <p class="z-lead">
-      Result, Try, Either, Nullable and Retryable for Java 8 and later.
-    </p>
-  </div>
-</section>
+@if (project(); as p) {
+  <!-- Hero -->
+  <section class="border-0 border-b border-solid border-rule bg-white">
+    <div
+      class="mx-auto grid grid-cols-1 max-w-site items-start gap-14 px-5 pb-9 pt-8 sm:px-8 sm:pb-[88px] sm:pt-[72px] lg:grid-cols-2"
+    >
+      <div class="flex min-w-0 flex-col gap-[18px] sm:gap-[22px]">
+        <div class="flex flex-wrap gap-1.5 sm:gap-2">
+          <app-status-badge [status]="p.status" />
+          <span class="z-chip">Java {{ p.javaBaseline }}+</span>
+          <span class="z-chip">{{ p.license.spdx }}</span>
+          @if (latest(); as l) {
+            <span class="z-chip">v{{ l.version }}</span>
+          }
+        </div>
+        <h1
+          class="m-0 font-serif text-[36px] font-medium leading-[1.1] tracking-[-0.015em] text-ink sm:text-[58px] sm:leading-[1.06] sm:tracking-[-0.02em]"
+        >
+          Make success, failure and absence explicit in Java.
+        </h1>
+        <p class="z-lead">
+          {{ p.fullName }} adds Result, Try, Either, Nullable and Retryable to
+          Java {{ p.javaBaseline }} and later. They are small types that let
+          your method signatures say what can go wrong.
+        </p>
+        <div
+          class="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-6"
+        >
+          <a routerLink="/docs/quick-start" class="z-btn-primary"
+            >Get started</a
+          >
+          <a routerLink="/api" class="z-link-arrow hidden sm:inline"
+            >API reference →</a
+          >
+          <a
+            routerLink="/api"
+            class="z-btn-outline min-h-12 justify-center font-semibold sm:hidden"
+            >API reference</a
+          >
+        </div>
+        @if (latest(); as l) {
+          <app-install-card
+            class="sm:mt-2"
+            [coords]="p.maven"
+            [version]="l.version"
+          />
+        }
+      </div>
+
+      <!-- Example panel: hidden on phones, where the comparison below shows Try -->
+      <div class="hidden overflow-hidden rounded-[10px] bg-code-bg md:block">
+        <app-tabs
+          label="Example"
+          variant="dark"
+          rowClass="border-0 border-b border-solid border-code-rule px-2 pt-2"
+          [tabs]="exampleTabs"
+          [(selected)]="example"
+        >
+          <app-code-block
+            padding="p-7"
+            [html]="samples[exampleSample()].html"
+          />
+        </app-tabs>
+      </div>
+    </div>
+  </section>
+
+  <!-- Less ceremony, same behaviour -->
+  <section
+    aria-labelledby="compare-h"
+    class="mx-auto flex w-full max-w-site flex-col gap-3.5 px-5 py-9 sm:gap-8 sm:px-8 sm:py-[88px]"
+  >
+    <div class="flex max-w-[720px] flex-col gap-2.5">
+      <h2 id="compare-h" class="home-h2">Less ceremony, same behaviour</h2>
+      <p class="m-0 text-[15px] text-ink-2 sm:text-[17px]">
+        Try catches checked and unchecked exceptions and hands them back as a
+        value, so the happy path reads top to bottom.
+      </p>
+    </div>
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <figure class="m-0 hidden flex-col gap-2.5 sm:flex">
+        <figcaption class="figure-label text-ink-muted">Plain Java</figcaption>
+        <app-code-block
+          class="overflow-hidden rounded-lg border border-solid border-rule"
+          variant="light"
+          padding="p-6"
+          [html]="samples['home/plain-java'].html"
+        />
+      </figure>
+      <figure class="m-0 flex flex-col gap-2.5">
+        <figcaption class="figure-label text-accent">
+          With Commons Lang Ext
+        </figcaption>
+        <app-code-block
+          class="overflow-hidden rounded-lg border border-solid border-accent"
+          variant="light"
+          padding="p-[18px] sm:p-6"
+          [html]="samples['home/with-try'].html"
+        />
+      </figure>
+    </div>
+  </section>
+
+  <!-- What's inside -->
+  <section
+    aria-labelledby="inside-h"
+    class="border-0 border-y border-solid border-rule bg-white"
+  >
+    <div
+      class="mx-auto flex max-w-site flex-col gap-3 px-5 py-8 sm:gap-9 sm:px-8 sm:py-[88px]"
+    >
+      <div
+        class="flex flex-wrap items-end justify-between gap-x-4 gap-y-3 sm:gap-4"
+      >
+        <h2 id="inside-h" class="home-h2">What's inside</h2>
+        <p class="m-0 max-w-[440px] text-[15px] text-ink-muted">
+          <span class="z-badge z-badge-preview">Preview</span> APIs are marked
+          <code>&#64;Preview</code> and may change or be removed in a future
+          release without a deprecation cycle.
+        </p>
+      </div>
+      <ul
+        class="m-0 grid list-none border-0 border-t border-solid border-rule-light p-0 sm:grid-cols-2 sm:border-rule lg:grid-cols-4"
+      >
+        @for (item of inside; track item.name) {
+          <li
+            class="border-0 border-b border-solid border-rule-light sm:border-rule"
+          >
+            <a
+              [routerLink]="item.guide"
+              class="flex flex-col gap-0.5 py-3 pr-6 text-ink no-underline hover:no-underline sm:gap-2 sm:pb-7 sm:pt-6"
+            >
+              <code class="text-[15px] font-medium text-accent sm:text-base">{{
+                item.name
+              }}</code>
+              <span class="text-[15px] text-ink-2 sm:text-base">{{
+                item.text
+              }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Releases and project facts -->
+  <section
+    class="mx-auto grid grid-cols-1 w-full max-w-site gap-16 px-5 pb-2 pt-9 sm:px-8 sm:py-[88px] lg:grid-cols-2"
+  >
+    <div id="releases" class="anchor-target flex flex-col gap-3.5 sm:gap-5">
+      <h2 class="home-h3">Releases</h2>
+      <ol class="m-0 flex list-none flex-col p-0">
+        @for (
+          r of recent();
+          track r.version;
+          let first = $first;
+          let i = $index
+        ) {
+          <li
+            class="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-4 border-0 border-t border-solid border-rule py-3 sm:grid-cols-[96px_minmax(0,1fr)_auto] sm:py-3.5"
+            [class.hidden]="i >= 3"
+            [class.sm:grid]="i >= 3"
+          >
+            <span class="font-semibold"
+              >{{ r.version }}
+              @if (first) {
+                <span class="font-normal text-ink-muted sm:hidden">
+                  · Latest</span
+                >
+              }
+            </span>
+            <span class="hidden text-ink-2 sm:block">
+              @if (first) {
+                <span class="sr-only">Latest: </span>
+              }
+              {{ r.headline }}
+            </span>
+            <span class="text-sm text-ink-muted">{{
+              r.date | date: "MMM y" : "UTC"
+            }}</span>
+          </li>
+        }
+      </ol>
+      <a
+        routerLink="/docs/changelog"
+        class="z-link-arrow border-0 border-t border-solid border-rule pt-3.5"
+        >Full changelog →</a
+      >
+    </div>
+
+    <div class="flex flex-col gap-5">
+      <h2 class="home-h3">Project facts</h2>
+      <dl
+        class="m-0 grid grid-cols-[110px_minmax(0,1fr)] border-0 border-t border-solid border-rule sm:grid-cols-[140px_minmax(0,1fr)]"
+      >
+        <dt class="fact-term">Coordinates</dt>
+        <dd class="fact-value">
+          <code class="text-sm"
+            >{{ p.maven.groupId }}:{{ p.maven.artifactId }}</code
+          >
+        </dd>
+        <dt class="fact-term">Java</dt>
+        <dd class="fact-value">{{ p.javaBaseline }} and later</dd>
+        <dt class="fact-term">License</dt>
+        <dd class="fact-value">
+          <a [href]="p.license.url">{{ p.license.name }}</a>
+        </dd>
+        <dt class="fact-term">Status</dt>
+        <dd class="fact-value">
+          <span class="capitalize">{{ p.status }}</span
+          >,
+          <a [href]="links.lifecycle">what this means</a>
+        </dd>
+        <dt class="fact-term">API docs</dt>
+        <dd class="fact-value"><a routerLink="/api">API reference</a></dd>
+        <dt class="fact-term">Source</dt>
+        <dd class="fact-value">
+          <a [href]="p.repoUrl">{{
+            p.repoUrl.replace("https://github.com/", "")
+          }}</a>
+        </dd>
+      </dl>
+    </div>
+  </section>
+
+  <!-- Community -->
+  <section
+    id="community"
+    aria-labelledby="team-h"
+    class="anchor-target border-0 border-solid border-rule sm:border-t sm:bg-white"
+  >
+    <div
+      class="mx-auto grid grid-cols-1 max-w-site gap-10 px-5 pb-10 pt-8 sm:gap-16 sm:px-8 sm:py-[88px] lg:grid-cols-2"
+    >
+      <div class="flex flex-col gap-5">
+        <h2 id="team-h" class="home-h3">Project team</h2>
+        <ul class="m-0 flex list-none flex-col gap-3.5 p-0">
+          @for (m of team(); track m.github) {
+            <li class="flex items-center gap-3.5">
+              <span
+                aria-hidden="true"
+                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full font-semibold"
+                [class]="
+                  m.role === 'Maintainer'
+                    ? 'bg-accent-soft text-accent-dark'
+                    : 'bg-chip text-ink-2'
+                "
+                >{{ initials(m) }}</span
+              >
+              <span class="flex flex-col">
+                <span class="font-semibold">{{
+                  m.name ?? "@" + m.github
+                }}</span>
+                <span class="text-sm text-ink-muted"
+                  >{{ m.role }} ·
+                  <a
+                    [href]="'https://github.com/' + m.github"
+                    class="text-ink-muted"
+                    >&#64;{{ m.github }}</a
+                  ></span
+                >
+              </span>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <div class="flex flex-col gap-3 sm:gap-5">
+        <h2 class="home-h3">
+          <span class="sm:hidden">Get involved</span
+          ><span class="hidden sm:inline">Get help, get involved</span>
+        </h2>
+        <ul
+          class="m-0 flex list-none flex-col gap-3 p-0 sm:gap-0 sm:border-0 sm:border-t sm:border-solid sm:border-rule"
+        >
+          @for (
+            row of [
+              {
+                title: "Report a bug or request a feature",
+                via: "GitHub Issues",
+                href: p.issuesUrl,
+              },
+              {
+                title: "Ask a question",
+                via: "GitHub Discussions",
+                href: p.discussionsUrl,
+              },
+              {
+                title: "Send your first pull request",
+                via: "Contributing guide",
+                href: links.contributing,
+              },
+              {
+                title: "Report a vulnerability privately",
+                via: "Security policy",
+                href: links.security,
+              },
+            ];
+            track row.title
+          ) {
+            <li>
+              <a [href]="row.href" class="help-row">
+                <span>
+                  <strong class="font-semibold">{{ row.title }}</strong>
+                  <span class="hidden text-[15px] text-ink-muted sm:block">{{
+                    row.via
+                  }}</span>
+                </span>
+                <span class="text-accent" aria-hidden="true">→</span>
+              </a>
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+}
