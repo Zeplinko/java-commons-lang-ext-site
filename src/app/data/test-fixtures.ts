@@ -1,8 +1,10 @@
 import { of } from 'rxjs';
 import { ProjectInfo, Release, TeamMember } from './interfaces';
 import { ApiIndex, ApiType, ApiVersions } from './api';
+import { DocsManifest, GuidePage } from './docs';
 import { DataService } from '../shared/services/data.service';
 import { ApiService } from '../shared/services/api.service';
+import { DocsService } from '../shared/services/docs.service';
 
 export const PROJECT_FIXTURE: ProjectInfo = {
   id: 'alpha-lib',
@@ -177,4 +179,52 @@ export const STUB_API_SERVICE: Pick<
         ? API_TYPE
         : { ...API_TYPE, name: type, fullName: type },
     ),
+};
+
+// Guide data in the shape scripts/build-docs.js writes.
+export const DOCS_MANIFEST: DocsManifest = {
+  version: '2.1.0',
+  sections: [
+    {
+      title: 'Getting started',
+      guides: [
+        { slug: 'introduction', title: 'Introduction', link: '/docs' },
+        {
+          slug: 'quick-start',
+          title: 'Quick start',
+          link: '/docs/quick-start',
+        },
+      ],
+    },
+  ],
+};
+
+export const GUIDE_PAGE: GuidePage = {
+  slug: 'quick-start',
+  link: '/docs/quick-start',
+  title: 'Quick start',
+  description: 'One example per type.',
+  section: 'Getting started',
+  api: null,
+  headings: [{ id: 'boxes', label: 'Boxes' }],
+  blocks: [
+    {
+      type: 'html',
+      html: '<h2 id="boxes">Boxes</h2><p>See <a class="api-ref" href="/api/core/Box/"><code>Box</code></a>.</p>',
+    },
+    {
+      type: 'sample',
+      id: 'demo/box',
+      code: 'Box<String> b = Box.make("x");',
+      html: '<span class="token class-name">Box</span>',
+    },
+    { type: 'install-card' },
+  ],
+  prev: { title: 'Introduction', link: '/docs' },
+  editUrl: 'https://example.com/edit/docs/quick-start.md',
+};
+
+export const STUB_DOCS_SERVICE: Pick<DocsService, 'manifest$' | 'page'> = {
+  manifest$: of(DOCS_MANIFEST),
+  page: () => of(GUIDE_PAGE),
 };

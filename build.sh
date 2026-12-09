@@ -31,6 +31,12 @@ build_api() {
   NODE_USE_ENV_PROXY=1 node scripts/fetch-javadoc.js && node scripts/build-api.js
 }
 
+# Function to turn the guides in docs/ into page data (see scripts/build-docs.js)
+build_docs() {
+  echo "** Building guides..."
+  node scripts/build-docs.js
+}
+
 # Function to generate routes.txt from base routes + content
 build_routes() {
   echo "** Building routes.txt..."
@@ -56,6 +62,7 @@ main() {
      validate_content && \
      build_samples && \
      build_api && \
+     build_docs && \
      build_routes && \
      build_sitemap && \
      build_project; then

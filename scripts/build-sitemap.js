@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Generates src/sitemap.xml from sitemap.base.xml (static URLs, hand-maintained)
- * plus a <url> entry for each generated page: the latest release's API reference
- * pages (scripts/lib/api-pages.js). Older releases' pages are noindex, so they
+ * plus a <url> entry for each generated page: every guide (scripts/lib/docs-pages.js)
+ * and the latest release's API reference pages (scripts/lib/api-pages.js). Older releases' pages are noindex, so they
  * stay out.
  *
  * Output:
@@ -15,6 +15,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { apiPages } = require("./lib/api-pages.js");
+const { docsPages } = require("./lib/docs-pages.js");
 
 const ROOT = path.resolve(__dirname, "..");
 const BASE_FILE = path.join(ROOT, "sitemap.base.xml");
@@ -28,13 +29,19 @@ function readContentEntries() {
     fs.readFileSync(path.join(ROOT, "src/assets/data/releases.json"), "utf8"),
   );
   const lastmod = `${releases[0].date}T00:00:00+00:00`;
-  return apiPages()
+  const guides = docsPages().map((p) => ({
+    path: p,
+    lastmod,
+    priority: p === "/docs" ? "0.90" : "0.70",
+  }));
+  const api = apiPages()
     .filter((p) => p.latest)
     .map((p) => ({
       path: p.path,
       lastmod,
       priority: p.path === "/api" ? "0.80" : "0.60",
     }));
+  return [...guides, ...api];
 }
 
 function urlBlock(entry) {

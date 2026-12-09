@@ -20,6 +20,7 @@ The website of **Zeplinko Commons Lang Ext** (`org.zeplinko:commons-lang-ext`, s
 - `npm run test:scripts` — Run the `node:test` specs for `scripts/`
 - `cd samples && ./mvnw verify` — Compile and run the Java samples (needs a JDK 8)
 - `npm run fetch-javadoc && npm run build-api` — Download the Javadoc jars and rebuild the API data
+- `npm run build-docs` — Rebuild the guide data from `docs/*.md` (after the API data)
 - `npm run test-browser` — Run tests in interactive Chrome
 - `npx ng test --include='**/not-found/*.spec.ts'` — Run a single component's tests
 - `npm run prettier` — Auto-format all files
@@ -33,8 +34,8 @@ The website of **Zeplinko Commons Lang Ext** (`org.zeplinko:commons-lang-ext`, s
 
 **SSG / Pre-rendering:** `angular.json` configures `prerender: { routesFile: "routes.txt" }`. Both `routes.txt` and `src/sitemap.xml` are **generated at build time** from committed base files:
 
-- `scripts/build-routes.js` → `routes.txt` from `routes.base.txt`, plus every API page of every release (`scripts/lib/api-pages.js`)
-- `scripts/build-sitemap.js` → `src/sitemap.xml` from `sitemap.base.xml`, plus the latest release's API pages (older releases are `noindex`)
+- `scripts/build-routes.js` → `routes.txt` from `routes.base.txt`, plus every guide (`scripts/lib/docs-pages.js`) and every API page of every release (`scripts/lib/api-pages.js`)
+- `scripts/build-sitemap.js` → `src/sitemap.xml` from `sitemap.base.xml`, plus every guide and the latest release's API pages (older releases are `noindex`)
 
 Both outputs are gitignored. The build log says `Prerendered N static routes`. **When adding a new static route, add it to `app-routing.module.ts`, `routes.base.txt` and `sitemap.base.xml`.** Otherwise the route works at runtime but isn't pre-rendered or indexed, which hurts SEO.
 
@@ -98,6 +99,18 @@ Both outputs are gitignored. The build log says `Prerendered N static routes`. *
   - Below `xl`: "On this page" folds into a disclosure at the top.
   - Below `lg`: the sidebar folds into a disclosure too. A link chosen in a disclosure closes it.
   - Routes set `data.layout: 'docs'` for the 1280px chrome.
+
+**Guides (`docs/*.md` → `src/app/docs/`):** Markdown in this repo, turned into page data at build time by `scripts/build-docs.js`. They are shown by `GuidePageComponent` on the docs layout at `/docs` (the Introduction) and `/docs/<slug>`.
+
+- **Front matter:** `title`, `description`, `section` (Getting started | Core types | Utilities | Reference), `order`, and optionally `api` (`package/Type`, the type the guide is about). Unknown fields fail the build.
+- **Guides never restate the API.** API facts arrive only through references the build resolves against the latest release's Javadoc data. A wrong name fails the build:
+  - `{@api Type}`, `{@api Type#member}`, or `{@api Type#member(Param, Types)}` for overloads. Inherited members resolve to their owner.
+  - `<!-- api-table: Type#a Type#b -->` makes a table of members with their badges and Javadoc first sentence. A bare name lists every overload.
+- **Java code comes only from `samples/`:** `<!-- sample: id -->`. A ```java block is an error. Other fences (xml, kotlin, groovy, bash, text) are highlighted at build time.
+- **Also available:** `<!-- install-card -->`, `:::note` / `:::warning` callouts, and `{{version}}`, `{{groupId}}` and `{{artifactId}}`.
+- **Output:** the git-ignored `src/assets/docs/` (`manifest.json` and `pages/<slug>.json`). Each guide becomes blocks: prose HTML, a sample (with Copy), or the install card.
+- **Adding a guide:** add one Markdown file. It joins the sidebar, prev/next, `routes.txt` and the sitemap on its own.
+- **"Edit this page on GitHub"** opens `docs/<slug>.md` on `staging`.
 
 **Home (`src/app/home/`):** hero (chips, H1, lead, buttons, install card), the dark example panel (hidden on phones), the plain-Java vs Try comparison, "What's inside", Releases (`#releases`), Project facts and Community (`#community`).
 

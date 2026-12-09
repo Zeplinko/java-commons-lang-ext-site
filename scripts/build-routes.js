@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Generates routes.txt for Angular's prerender step from the static routes in
- * routes.base.txt plus the generated ones: every API reference page of every
- * release (scripts/lib/api-pages.js).
+ * routes.base.txt plus the generated ones: every guide (scripts/lib/docs-pages.js)
+ * and every API reference page of every release (scripts/lib/api-pages.js).
  *
  * Output:
  *   routes.txt   -- consumed by `prerender.routesFile` in angular.json
@@ -14,6 +14,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { apiPages } = require("./lib/api-pages.js");
+const { docsPages } = require("./lib/docs-pages.js");
 
 const ROOT = path.resolve(__dirname, "..");
 const BASE_FILE = path.join(ROOT, "routes.base.txt");
@@ -30,10 +31,11 @@ function readBaseRoutes() {
     .filter((l) => l.length > 0);
 }
 
-// Routes generated from content data: every API reference page, for every
-// release (built from the Javadoc jars by scripts/build-api.js).
+// Routes generated from content data: every guide (docs/*.md, built by
+// scripts/build-docs.js) and every API reference page of every release (built
+// from the Javadoc jars by scripts/build-api.js).
 function readContentRoutes() {
-  return apiPages().map((p) => p.path);
+  return [...docsPages(), ...apiPages().map((p) => p.path)];
 }
 
 function main() {

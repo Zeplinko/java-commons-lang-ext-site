@@ -13,6 +13,23 @@ export const routes: Routes = [
         'Result, Try, Either, Nullable and Retryable for Java 8 and later. Small types that let your method signatures say what can go wrong.',
     },
   },
+  // The guides, built from docs/*.md. /docs is the Introduction.
+  {
+    path: 'docs',
+    loadComponent: () =>
+      import('./docs/guide-page/guide-page.component').then(
+        (m) => m.GuidePageComponent,
+      ),
+    data: { layout: 'docs' },
+  },
+  {
+    path: 'docs/:slug',
+    loadComponent: () =>
+      import('./docs/guide-page/guide-page.component').then(
+        (m) => m.GuidePageComponent,
+      ),
+    data: { layout: 'docs' },
+  },
   // The API reference for every release, built from the Javadoc jars. The
   // page sets its own title and description; unknown pages show the 404.
   {

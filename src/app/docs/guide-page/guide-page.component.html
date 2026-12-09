@@ -1,0 +1,97 @@
+@let v = view();
+@if (v.state === "missing") {
+  <app-not-found />
+} @else if (v.state === "page") {
+  @let page = v.page;
+  <app-docs-layout
+    navLabel="Documentation"
+    [sections]="sections()"
+    [toc]="page.headings"
+  >
+    <nav aria-label="Breadcrumb">
+      <ol class="m-0 flex list-none flex-wrap gap-2 p-0 text-sm text-ink-muted">
+        @if (page.slug === "introduction") {
+          <li aria-current="page" class="text-ink">Docs</li>
+        } @else {
+          <li><a routerLink="/docs">Docs</a></li>
+          <li aria-hidden="true">/</li>
+          <li>{{ page.section }}</li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page" class="text-ink">{{ page.title }}</li>
+        }
+      </ol>
+    </nav>
+
+    <div class="flex flex-col gap-2.5 pt-5">
+      <h1 class="api-h1 !mt-0">{{ page.title }}</h1>
+      @if (page.api; as api) {
+        <p class="m-0 flex flex-wrap items-center gap-2">
+          <a [routerLink]="api.link" class="break-all text-sm text-ink-muted"
+            ><code>{{ api.qualified }}</code></a
+          >
+          <app-api-badges [badges]="api.badges" />
+        </p>
+      }
+    </div>
+
+    <div class="mt-6 flex flex-col gap-6">
+      @for (block of page.blocks; track $index) {
+        @switch (block.type) {
+          @case ("html") {
+            <div
+              class="z-prose z-guide"
+              appRouterLinks
+              [innerHTML]="$any(block).html | trustedHtml"
+            ></div>
+          }
+          @case ("sample") {
+            <app-code-block
+              class="overflow-hidden rounded-lg"
+              padding="px-5 py-[18px] sm:px-6 sm:py-[22px]"
+              [copy]="true"
+              [code]="$any(block).code"
+              [html]="$any(block).html"
+            />
+          }
+          @case ("install-card") {
+            @if (project(); as p) {
+              @if (latest(); as l) {
+                <app-install-card [coords]="p.maven" [version]="l.version" />
+              }
+            }
+          }
+        }
+      }
+    </div>
+
+    @if (page.prev || page.next) {
+      <nav
+        aria-label="Previous and next guides"
+        class="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2"
+      >
+        @if (page.prev; as prev) {
+          <a [routerLink]="prev.link" class="pager">
+            <span class="text-[13px] text-ink-muted">Previous</span>
+            <span class="font-semibold">← {{ prev.title }}</span>
+          </a>
+        } @else {
+          <span></span>
+        }
+        @if (page.next; as next) {
+          <a [routerLink]="next.link" class="pager sm:text-right">
+            <span class="text-[13px] text-ink-muted">Next</span>
+            <span class="font-semibold">{{ next.title }} →</span>
+          </a>
+        }
+      </nav>
+    }
+
+    <div
+      docs-aside
+      class="mt-4 flex flex-col gap-2 border-0 border-t border-solid border-rule pt-3.5 text-sm"
+    >
+      <a [href]="page.editUrl">Edit this page on GitHub</a>
+      <span class="text-ink-muted">Guides for {{ v.manifest.version }}</span>
+    </div>
+  </app-docs-layout>
+}
