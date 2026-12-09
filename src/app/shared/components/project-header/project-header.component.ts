@@ -18,6 +18,7 @@ import {
 import { MatIcon } from '@angular/material/icon';
 import { filter } from 'rxjs';
 import { DataService } from '../../services/data.service';
+import { DocsSearchComponent } from '../../../docs/docs-search/docs-search.component';
 
 const SECTION_MATCH: IsActiveMatchOptions = {
   paths: 'subset',
@@ -38,7 +39,7 @@ interface NavItem {
 // Below md it collapses into a menu button and a full-height panel.
 @Component({
   selector: 'app-project-header',
-  imports: [RouterLink, RouterLinkActive, MatIcon],
+  imports: [RouterLink, RouterLinkActive, MatIcon, DocsSearchComponent],
   templateUrl: './project-header.component.html',
   styleUrl: './project-header.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -48,6 +49,11 @@ export class ProjectHeaderComponent {
 
   /** Docs and API pages use the wider 1280px layout. */
   @Input() wide = false;
+  /** Docs and API pages show the search box. */
+  @Input() search = false;
+
+  /** The search row under the header, below xl. */
+  readonly searchOpen = signal(false);
 
   readonly isOpen = signal(false);
   readonly project;
@@ -67,11 +73,19 @@ export class ProjectHeaderComponent {
         filter((e) => e instanceof NavigationEnd),
         takeUntilDestroyed(destroyRef),
       )
-      .subscribe(() => this.isOpen.set(false));
+      .subscribe(() => {
+        this.isOpen.set(false);
+        this.searchOpen.set(false);
+      });
   }
 
   toggle(): void {
     this.isOpen.update((open) => !open);
+  }
+
+  toggleSearch(): void {
+    this.searchOpen.update((open) => !open);
+    if (this.searchOpen()) this.isOpen.set(false);
   }
 
   /** Closes the phone menu and returns focus to its button (Escape). */

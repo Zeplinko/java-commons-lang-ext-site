@@ -1,0 +1,68 @@
+<div role="search" class="relative">
+  <label class="z-search-box">
+    <mat-icon svgIcon="search" aria-hidden="true" />
+    <span class="sr-only">Search the docs and API</span>
+    <input
+      #input
+      type="search"
+      role="combobox"
+      autocomplete="off"
+      spellcheck="false"
+      placeholder="Search the docs and API"
+      aria-autocomplete="list"
+      [attr.aria-controls]="id + '-results'"
+      [attr.aria-expanded]="open() && !!query() && results().length > 0"
+      [attr.aria-activedescendant]="
+        open() && active() >= 0 ? optionId(active()) : null
+      "
+      [value]="query()"
+      (focus)="load()"
+      (input)="onInput($any($event.target).value)"
+      (keydown)="onKeydown($event)"
+      (blur)="close()"
+    />
+    <kbd aria-hidden="true" class="z-search-hint">/</kbd>
+  </label>
+
+  <ul
+    role="listbox"
+    class="z-search-results"
+    [id]="id + '-results'"
+    aria-label="Search results"
+    [class.hidden]="!(open() && query() && results().length)"
+  >
+    @for (r of results(); track r.u; let i = $index) {
+      <li
+        role="option"
+        [id]="optionId(i)"
+        [attr.aria-selected]="i === active()"
+        (mousedown)="$event.preventDefault()"
+        (mouseenter)="active.set(i)"
+        (click)="choose(r)"
+      >
+        <span class="flex items-center gap-2">
+          <span
+            class="z-search-title"
+            [class.font-mono]="r.k === 'type' || r.k === 'member'"
+            >{{ r.t }}</span
+          >
+          @if (r.b?.includes("p")) {
+            <span class="z-badge z-badge-preview">Preview</span>
+          }
+          @if (r.b?.includes("d")) {
+            <span class="z-badge z-badge-deprecated">Deprecated</span>
+          }
+          <span class="z-search-tag">{{ kindLabel(r.k) }}</span>
+        </span>
+        @if (r.p && r.k === "section") {
+          <span class="z-search-context">{{ r.p }}</span>
+        }
+        <span class="z-search-snippet">{{ r.s }}</span>
+      </li>
+    }
+  </ul>
+  @if (open() && query() && index() && !results().length) {
+    <p class="z-search-results none">No results for “{{ query() }}”</p>
+  }
+  <span class="sr-only" aria-live="polite">{{ announcement() }}</span>
+</div>

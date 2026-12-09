@@ -13,7 +13,26 @@
       >{{ project()?.name }}</a
     >
 
-    <nav aria-label="Project">
+    @if (search) {
+      <app-docs-search class="hidden min-w-0 max-w-[380px] flex-1 xl:block" />
+    }
+
+    <nav aria-label="Project" class="flex items-center">
+      @if (search) {
+        <button
+          type="button"
+          class="flex h-11 w-11 items-center justify-center rounded-md border-0 bg-transparent text-ink xl:hidden"
+          aria-controls="phone-search"
+          [attr.aria-expanded]="searchOpen()"
+          [attr.aria-label]="searchOpen() ? 'Close search' : 'Search'"
+          (click)="toggleSearch()"
+        >
+          <mat-icon
+            [svgIcon]="searchOpen() ? 'close' : 'search'"
+            aria-hidden="true"
+          />
+        </button>
+      }
       <button
         #menuToggle
         type="button"
@@ -56,11 +75,20 @@
           <li>
             <a class="z-btn-outline source-link" [href]="p.repoUrl">
               <mat-icon svgIcon="code" aria-hidden="true" />
-              Source
+              <!-- Icon only on tablets, where the full row would not fit -->
+              <span class="md:max-lg:sr-only">Source</span>
             </a>
           </li>
         }
       </ul>
     </nav>
   </div>
+  @if (search && searchOpen()) {
+    <div
+      id="phone-search"
+      class="border-0 border-t border-solid border-rule px-5 py-3 sm:px-8 xl:hidden"
+    >
+      <app-docs-search [autofocus]="true" />
+    </div>
+  }
 </header>

@@ -9,6 +9,7 @@ import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 import { SeoService } from './shared/services/seo.service';
+import { LateAnchorService } from './shared/services/late-anchor.service';
 
 @Component({
   selector: 'app-root',
@@ -25,10 +26,12 @@ export class AppComponent implements OnInit {
     private readonly router: Router,
     private readonly activatedRoute: ActivatedRoute,
     private readonly seo: SeoService,
+    private readonly lateAnchor: LateAnchorService,
     private readonly destroyRef: DestroyRef,
   ) {}
 
   ngOnInit(): void {
+    this.lateAnchor.start(this.destroyRef);
     this.router.events
       .pipe(
         filter((e): e is NavigationEnd => e instanceof NavigationEnd),

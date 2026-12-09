@@ -501,3 +501,64 @@ section[id] {
     @apply border-accent text-ink no-underline;
   }
 }
+
+// Docs search (src/app/docs/docs-search). Here rather than in the component,
+// to keep component styles under the 2 kB budget.
+.z-search-box {
+  @apply flex h-10 items-center gap-2.5 rounded-md border border-solid border-rule-strong bg-paper px-3 text-ink-muted;
+
+  &:focus-within {
+    @apply border-accent bg-white;
+  }
+
+  mat-icon {
+    @apply h-4 w-4 shrink-0;
+  }
+
+  input {
+    @apply min-w-0 flex-1 border-0 bg-transparent font-sans text-[15px] text-ink outline-none;
+
+    &::-webkit-search-cancel-button {
+      display: none;
+    }
+  }
+
+  // Only in the header box, from xl: below that, search is a row the
+  // search button opens.
+  .z-search-hint {
+    @apply hidden xl:inline-block rounded border border-solid border-rule-strong bg-white px-1.5 font-mono text-xs;
+  }
+}
+
+.z-search-results {
+  @apply absolute inset-x-0 top-full z-50 m-0 mt-1.5 max-h-[70vh] list-none overflow-y-auto rounded-lg border border-solid border-rule bg-white p-1.5 shadow-lg;
+
+  li {
+    @apply flex cursor-pointer flex-col gap-0.5 rounded-md px-3 py-2;
+
+    &[aria-selected="true"] {
+      @apply bg-accent-soft;
+    }
+  }
+
+  &.none {
+    @apply px-4 py-3 text-sm text-ink-muted;
+  }
+}
+
+.z-search-title {
+  @apply min-w-0 text-sm font-medium text-ink;
+  overflow-wrap: anywhere;
+}
+
+.z-search-tag {
+  @apply ml-auto shrink-0 text-xs font-semibold uppercase tracking-[0.08em] text-ink-muted;
+}
+
+.z-search-context {
+  @apply text-xs text-ink-muted;
+}
+
+.z-search-snippet {
+  @apply line-clamp-2 text-[13px] text-ink-2;
+}
