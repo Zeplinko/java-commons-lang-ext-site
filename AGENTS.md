@@ -19,6 +19,7 @@ The website of **Zeplinko Commons Lang Ext** (`org.zeplinko:commons-lang-ext`, s
 - `npm test` — Run tests headless (Karma + Jasmine, ChromeHeadless, no watch); generates the samples first
 - `npm run test:scripts` — Run the `node:test` specs for `scripts/`
 - `cd samples && ./mvnw verify` — Compile and run the Java samples (needs a JDK 8)
+- `npm run fetch-javadoc && npm run build-api` — Download the Javadoc jars and rebuild the API data
 - `npm run test-browser` — Run tests in interactive Chrome
 - `npx ng test --include='**/not-found/*.spec.ts'` — Run a single component's tests
 - `npm run prettier` — Auto-format all files
@@ -140,6 +141,17 @@ Example: `feature: #14 | Initial project setup`
   - An id used twice in one file (a method, then a call to it) is joined into one sample with a blank line between the parts.
   - `scripts/build-samples.js` (run by `build.sh` and before `npm test`) extracts them, removes the shared indentation, highlights them with Prism at build time, and writes the git-ignored `src/app/generated/samples.ts`. Import `SAMPLES` from there; a `SampleId` type makes an unknown id a compile error.
   - Keep stubs (fake loaders, clients, loggers) outside the regions, so the site shows only what a reader would write.
+- **API data: the Javadoc is the single source of truth.** API facts never get typed into the site. Signatures, descriptions, parameters, Preview, Deprecated and Since all come from the `-javadoc.jar` of each release on Maven Central.
+  - **`scripts/fetch-javadoc.js`:** downloads every release's jar into the git-ignored `.cache/javadoc/`. Each jar must match the `javadocSha256` in `releases.json`; a mismatch stops the build. A cached jar with the right hash is reused, so rebuilds work offline. `NODE_USE_ENV_PROXY=1` lets it use `HTTPS_PROXY` where one is set.
+  - **`scripts/build-api.js`:**
+    - checks each jar was made by **JDK 8 javadoc**, which every release so far was, and stops otherwise
+    - parses the type and package-summary pages with `linkedom`
+    - strips the HTML to content markup (no scripts, styles or `on*` attributes)
+    - rewrites links to the site's routes: `/api/<package>/<Type>/#<anchor>` for the latest release, `/api/<version>/…` for older ones. `<package>` drops the base package `org.zeplinko.commons.lang.ext`, and anchors keep the Javadoc's own names.
+    - works out the badges: Since (the first release whose jar has the item; none for the first release), Preview (`@Preview` in the signature) and Deprecated
+    - lists each release's new types, new members and newly deprecated members
+  - **Output:** the git-ignored `src/assets/api/` (`versions.json`, `<version>/index.json`, and `<version>/<package>/<Type>.json`).
+  - **When it runs:** both scripts run in `build.sh` and before `npm test`.
 - **Script tests:** the scripts in `scripts/` have their own `node:test` specs in `scripts/test/`, run with `npm run test:scripts` (also in CI).
 - **Adding a release:** add it at the top of `releases.json`, and set the same version in `samples/pom.xml`. The date and SHA-256 come from Central: the POM's `Last-Modified`, and `commons-lang-ext-<v>-javadoc.jar.sha256`.
 - **HTTP transfer cache** (auto-enabled via `provideClientHydration()`) embeds the SSG-time fetch responses into pre-rendered HTML, so client hydration needs no second fetch.
