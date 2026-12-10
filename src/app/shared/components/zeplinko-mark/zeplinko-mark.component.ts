@@ -1,32 +1,29 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 
-// The Zeplinko mark (the mockups' placeholder until the final logo).
-// `inverse` is the light version for dark backgrounds.
+// The Zeplinko mark's small drawing (src/assets/brand/logo-small.svg), which is
+// for sizes under 24 px: this site shows it at 18 and 20 px. `inverse` is the
+// white version for dark backgrounds. validate-content checks that the shapes
+// here match the file.
 @Component({
   selector: 'app-zeplinko-mark',
   template: `<svg
-    viewBox="0 0 30 30"
+    viewBox="0 0 100 100"
     aria-hidden="true"
     focusable="false"
     [attr.width]="size"
     [attr.height]="size"
+    [attr.fill]="color"
   >
-    <rect
-      x="1"
-      y="1"
-      width="28"
-      height="28"
-      rx="6"
-      [attr.fill]="inverse ? '#FFFFFF' : '#12161D'"
-    />
     <path
-      d="M9 9.5h12L9 20.5h12"
+      d="M20 20H80L20 80H80"
       fill="none"
-      [attr.stroke]="inverse ? '#12161D' : '#FFFFFF'"
-      stroke-width="2.6"
-      stroke-linecap="round"
+      [attr.stroke]="color"
+      stroke-width="22"
       stroke-linejoin="round"
+      stroke-linecap="round"
     />
+    <circle cx="20" cy="20" r="20" />
+    <circle cx="80" cy="80" r="20" />
   </svg>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'inline-flex shrink-0' },
@@ -34,4 +31,8 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 export class ZeplinkoMarkComponent {
   @Input() inverse = false;
   @Input() size = 18;
+
+  get color(): string {
+    return this.inverse ? '#FFFFFF' : '#12161D';
+  }
 }
