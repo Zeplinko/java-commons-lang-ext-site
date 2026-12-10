@@ -13,6 +13,8 @@
  *   - team.json: an unknown role, or a malformed or duplicated GitHub handle
  *   - samples/pom.xml: a commons-lang-ext.version other than the latest release,
  *     so the samples always compile against what the site documents
+ *   - ZeplinkoMarkComponent: shapes that differ from
+ *     src/assets/brand/logo-small.svg, the mark's small drawing
  *
  * With --strict, placeholder text such as "[RELEASE HEADLINE]" anywhere in the
  * data, templates, component code or Markdown under src/ (specs excluded) is
@@ -34,6 +36,14 @@ const PROJECT_JSON = path.join(DATA_DIR, "project.json");
 const RELEASES_JSON = path.join(DATA_DIR, "releases.json");
 const TEAM_JSON = path.join(DATA_DIR, "team.json");
 const SAMPLES_POM = path.join(ROOT, "samples/pom.xml");
+const LOGO_SMALL_SVG = path.join(SRC_DIR, "assets/brand/logo-small.svg");
+const MARK_COMPONENT = path.join(
+  SRC_DIR,
+  "app/shared/components/zeplinko-mark/zeplinko-mark.component.ts",
+);
+// The attributes that make up the mark's shape, in document order.
+const SHAPE_ATTRIBUTE =
+  /\b(viewBox|d|cx|cy|r|stroke-width|stroke-linejoin|stroke-linecap|fill-rule)="([^"]*)"/g;
 const SAMPLES_VERSION =
   /<commons-lang-ext\.version>([^<]+)<\/commons-lang-ext\.version>/;
 
@@ -286,6 +296,18 @@ function validateTeam(errors) {
   return team.length;
 }
 
+function validateBrand(errors) {
+  const shape = (file) =>
+    [...fs.readFileSync(file, "utf8").matchAll(SHAPE_ATTRIBUTE)]
+      .map((m) => `${m[1]}=${m[2]}`)
+      .join(" ");
+  if (shape(MARK_COMPONENT) !== shape(LOGO_SMALL_SVG)) {
+    errors.push(
+      `${path.relative(ROOT, MARK_COMPONENT)}: the inline mark differs from ${path.relative(ROOT, LOGO_SMALL_SVG)}; copy its shapes across`,
+    );
+  }
+}
+
 function listFiles(dir, extensions) {
   if (!fs.existsSync(dir)) return [];
   return fs
@@ -320,6 +342,7 @@ function main() {
   const releases = validateReleases(errors);
   validateSamplesVersion(releases, errors);
   const teamCount = validateTeam(errors);
+  validateBrand(errors);
   if (strict) findPlaceholders(errors);
 
   if (errors.length > 0) {

@@ -207,7 +207,11 @@ Example: `feature: #14 | Initial project setup`
   - The CSP keeps `'unsafe-inline'` for scripts, because Angular's `security.autoCsp` can't be combined with SSR/prerendering.
   - Anything that loads from another origin (analytics, fonts, embeds) needs a CSP change first.
   - The local Express server doesn't apply `_headers`.
-- **Brand files:** `npm run build-brand` (`scripts/build-brand.js`) makes them from `src/assets/brand/logo.svg`, the Zeplinko mark: `favicon.svg`, `apple-touch-icon.png`, `src/favicon.ico` and the OG card `src/assets/og-image.png`.
+- **The Zeplinko mark** has two drawings, both copied unchanged from Zeplinko/zeplinko-site, which is the single source of the logo (its AGENTS.md has the usage rules):
+  - `src/assets/brand/logo.svg` for 24 px and up (the OG card and the home-screen icon)
+  - `src/assets/brand/logo-small.svg` for under 24 px (the favicons, and `ZeplinkoMarkComponent` at 18 and 20 px). `validate-content` fails the build if the component's shapes drift from this file.
+  - TODO: take both files from zeplinko-site instead of keeping copies, once zeplinko.org serves them. Pin the URL and SHA-256 the way `releases.json` pins the javadoc jars, and fetch and check them in `build-brand`, so a logo change arrives here as a reviewed PR.
+- **Brand files:** `npm run build-brand` (`scripts/build-brand.js`) makes them from the two drawings: `favicon.svg` (the small mark, ink or white to match the browser's theme), `apple-touch-icon.png` (the large mark in white on ink), `src/favicon.ico` (the small mark on an ink tile) and the OG card `src/assets/og-image.png`.
   - The card's name, tagline and coordinates come from `project.json` and `HOME_TAGLINE` in `seo.service.ts`. Run the script again after changing any of them, or the mark.
   - It needs Chrome (`CHROME_BIN`, or the default macOS path) and macOS's `sips`. It is not part of `npm run build`; the outputs are committed.
 
