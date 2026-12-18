@@ -1,0 +1,17 @@
+{
+  "id": "commons-lang-ext",
+  "name": "Commons Lang Ext",
+  "fullName": "Zeplinko Commons Lang Ext",
+  "tagline": "Result, Try, Either, Nullable and Retryable for Java 8 and later.",
+  "status": "active",
+  "javaBaseline": "8",
+  "license": {
+    "name": "Apache License 2.0",
+    "spdx": "Apache-2.0",
+    "url": "https://github.com/Zeplinko/java-commons-lang-ext/blob/HEAD/LICENSE"
+  },
+  "maven": { "groupId": "org.zeplinko", "artifactId": "commons-lang-ext" },
+  "repoUrl": "https://github.com/Zeplinko/java-commons-lang-ext",
+  "issuesUrl": "https://github.com/Zeplinko/java-commons-lang-ext/issues",
+  "discussionsUrl": "https://github.com/Zeplinko/java-commons-lang-ext/discussions/categories/q-a"
+}
