@@ -75,7 +75,24 @@ Example: `feature: #14 | Initial project setup`
 - **Change detection:** All components use `OnPush`. Keep template-visible async state in signals or explicitly mark the component for checking, and replace object or array inputs when their values change.
 - **Dependency injection:** Use constructor injection for class dependencies in components and services. Use `@Inject(...)` for tokens such as `DOCUMENT` and `PLATFORM_ID`. Tests use `TestBed.inject(...)` to retrieve dependencies from the test injector.
 - **Subscriptions:** components clean up RxJS subscriptions with `takeUntilDestroyed()`.
-- **Validation:** `scripts/validate-content.js` runs before routes, the sitemap and `ng build`. For now it only checks that the JSON files in `src/assets/data` parse.
+- **Content data** lives in `src/assets/data`, typed by `src/app/data/interfaces.ts`:
+  - **`project.json`:** one `ProjectInfo` object: `id`, `name`, `fullName` (`Zeplinko Commons Lang Ext`, used on first mention), `tagline`, `status`, `javaBaseline`, `license`, `maven` coordinates, and the repo, issues and Discussions Q&A URLs.
+  - **`releases.json`:** stable releases, **newest first**, each with `version`, `date` and `headline`.
+    - `date` is the day the release reached Maven Central: the POM's `Last-Modified` there.
+    - `headline` is one user-facing line.
+    - `javadocSha256` is the SHA-256 of the release's `-javadoc.jar` on Central; it pins the jar the API pages are built from.
+    - The latest release is `releases[0]` and is never stored a second time.
+  - **`team.json`:** `TeamMember`s, with GitHub `github` handle (no `@`), optional `name`, and `role` (`Maintainer` | `Contributor`).
+- **DataService** (`src/app/shared/services/data.service.ts`) exposes `project$`, `releases$` and `team$`. Each file is fetched once and cached via `shareReplay({ bufferSize: 1, refCount: false })`. Helpers in `src/app/shared/utils/releases.ts`: `latestRelease`, `recentReleases` and `installSnippet` (Maven, Gradle Kotlin, Gradle Groovy).
+- **Test fixtures** (`PROJECT_FIXTURE`, `RELEASE_FIXTURES`, `TEAM_FIXTURES`) and a `STUB_DATA_SERVICE` are in `src/app/data/test-fixtures.ts`.
+- **Validation:** `scripts/validate-content.js` runs before routes, the sitemap and `ng build`. These errors fail the build:
+  - invalid JSON, or missing, mistyped or unknown fields
+  - a non-kebab id, an unknown status, a non-https URL
+  - a version that isn't `x.y.z`, a non-ISO date, or a SHA-256 that isn't 64 hex characters
+  - duplicate versions, or releases not newest first
+  - bad team roles or handles
+  - `--strict` also fails on placeholder text like `[RELEASE HEADLINE]` in `src/**/*.{json,html,md,ts}` (specs excluded). CI runs it only on PRs into `production`.
+- **Adding a release:** add it at the top of `releases.json`. The date and SHA-256 come from Central: the POM's `Last-Modified`, and `commons-lang-ext-<v>-javadoc.jar.sha256`.
 - **HTTP transfer cache** (auto-enabled via `provideClientHydration()`) embeds the SSG-time fetch responses into pre-rendered HTML, so client hydration needs no second fetch.
 - **`src/.well-known/security.txt`** (RFC 9116) is copied to `/.well-known/`. It points to the Zeplinko security policy. Its `Expires` must stay less than a year ahead: renew it before 2027-11-30, together with zeplinko-site's.
 - **Response headers:** `src/_headers` (copied into the build output) sets Cloudflare Pages headers.
